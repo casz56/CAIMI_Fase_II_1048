@@ -20,3 +20,56 @@ body.contrast{--ink:#06162d;--text:#051834;--muted:#223a5e;--blue:#002ea3;--line
 .chart .point:is(:hover,:focus-visible):before{left:var(--p)}
 .chart .point .hint{left:var(--tip);right:auto;transform:none;width:194px;white-space:nowrap}
 @media print{td button.btnlink{display:inline!important;color:inherit}td button.btnlink .ico{display:none}tr{break-inside:avoid}}
+
+/* Fase II · red, decisiones y escenarios */
+#sidebar{padding:5px 12px 12px;scrollbar-width:thin}
+.navitem,.bottom a{min-height:33px;padding:6px 10px;gap:10px;font-size:.9rem;margin:0}
+.navitem .ico{width:17px;height:17px}.navlabel{padding:12px 10px 6px}.bottom{padding-top:9px}.stamp{padding:10px 0 2px}
+.theme0{--accent:var(--blue);--tint:var(--soft)}
+.theme1{--accent:var(--teal);--tint:var(--sea)}
+.theme2{--accent:#6943b9;--tint:var(--violetbg)}
+.theme3{--accent:var(--red);--tint:var(--rose)}
+.theme4{--accent:var(--amber);--tint:var(--sand)}
+.vfocus,.vhigh,.vchain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.vcard,.vhi,.vchain>div,.vjump{border-radius:13px;background:var(--paper);border:1px solid var(--line);padding:17px;box-shadow:var(--shadow);min-width:0}
+.vcard span,.vhi small,.vjump i{color:var(--accent);font-size:.82rem;font-weight:650;display:flex;align-items:center;gap:8px}
+.vcard span .ico:first-child,.vjump i{padding:7px;width:34px;height:34px;border-radius:10px;background:var(--tint)}
+.vcard span .ico:last-child{margin-left:auto;width:16px}
+.vcard b,.vhi b,.vchain b{display:block;color:var(--ink);font-size:1.09rem;margin:12px 0 4px;line-height:1.22;letter-spacing:-.02em;overflow-wrap:anywhere}
+.vcard:hover,.vjump:hover{border-color:var(--accent);box-shadow:0 5px 14px #19346811}
+.vjump{--accent:var(--blue);--tint:var(--soft);display:flex;align-items:center;gap:12px}
+.vjump i{flex:none}.vjump>.ico{margin-left:auto}.vjump small{margin-top:3px}
+.vhigh{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vhigh:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.vhi b{font-size:clamp(1.25rem,1.58vw,1.66rem);letter-spacing:-.03em;margin-top:7px}
+.vhi span{font-size:.85rem;color:var(--muted)}.vhi{border-top:3px solid var(--accent)}
+.box .vhi{background:var(--tint);border:none;box-shadow:none}
+.vstamp{padding:17px;background:var(--bg);border-radius:11px;font-size:.94rem;line-height:1.5}
+.vstamp p{margin-top:5px}.vstamp+.vstamp,.vstamp+.vlinks,.pair+.vlinks,.fine+.vstamp,.fine+.vlinks,.fine+.scroll{margin-top:14px}
+.vbuttons,.vlinks{display:flex;align-items:center;flex-wrap:wrap;gap:13px}
+.vlinks .link{padding:6px 0;gap:6px}
+.vbuttons{justify-content:space-between;margin-bottom:18px}.vbuttons .select,.vbuttons select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.vdecision{display:grid;grid-template-columns:minmax(210px,1fr) 2fr;align-items:center;gap:20px;margin:22px 0;font-size:.96rem}
+.vdecision h2{margin-top:6px;font-size:1.4rem}
+.vchecks label{display:flex;padding:10px 0;gap:10px;align-items:center;border-bottom:1px solid var(--line);cursor:pointer;font-size:.93rem}
+.vchecks input{width:18px;height:18px;flex:none;accent-color:var(--teal);margin:0}
+#vprogress{display:block;width:100%;height:10px;accent-color:var(--teal);margin-top:21px}
+.vchain>div{position:relative}.vchain>div:not(:last-child):after{content:"";height:2px;background:var(--slate);position:absolute;left:100%;top:50%;width:15px}.vchain .ico{color:var(--blue);height:23px;width:23px}
+.vbars{display:grid;gap:17px;margin:22px 0}.vbars>div{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:11px;font-size:.88rem}.vbars>div>div{height:12px;background:var(--bg);border-radius:6px}.vbars i{display:block;height:100%;background:var(--royal);border-radius:6px}.vbars>div:first-child i{background:var(--teal)}
+.vinputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.vinputs label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.88rem;font-weight:600}
+.vinputs input{font-weight:400;min-width:0;width:100%;color:var(--ink);min-height:42px;padding:9px 11px;border:1px solid var(--slate);border-radius:8px;margin-top:6px}
+.vinputs input:user-invalid{border-color:var(--red)}.vform .actions{flex-wrap:wrap}
+.vflag{font-size:.87rem;font-weight:600;color:var(--amber);margin:0 0 10px}.vtotal{background:var(--sea);color:var(--text);font-size:.93rem;padding:18px 19px;border-radius:12px;margin-bottom:14px}
+.vtotal strong{display:block;letter-spacing:-.035em;font-size:1.85rem;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+.vsolarplot{display:flex;gap:6px;overflow:auto}.vsolarplot>div{flex:1;min-width:34px;text-align:center;font-size:.81rem}
+.vsolarplot span{display:flex;justify-content:center;align-items:flex-end;height:145px;border-bottom:1px solid var(--line);margin:7px 0 5px}
+.vsolarplot i{display:block;background:var(--royal);width:68%;max-width:38px;border-radius:5px 5px 0 0}
+.vsolarplot>div:hover i{background:var(--amber)}
+@media(max-width:1290px){.navitem,.bottom a{font-size:.865rem;gap:7px;padding-inline:7px}.vcard,.vhi{padding:13px}.vfocus{gap:10px}}
+@media(max-width:1115px){.navitem,.bottom a{min-height:40px;font-size:.95rem;gap:12px}}
+@media(max-width:900px){.vfocus,.vchain{grid-template-columns:repeat(3,minmax(0,1fr))}.vchain>div:after{display:none}.vhigh:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.vfocus,.vchain{grid-template-columns:1fr 1fr}.vcard:last-child,.vchain>div:last-child{grid-column:1/-1}.vhigh,.vdecision{grid-template-columns:1fr;gap:10px}.vopts button{font-size:.83rem;padding:9px 10px;white-space:normal}.vinputs{grid-template-columns:1fr}.vinputs input{font-size:16px}.vjump{padding:13px}.vcard span{font-size:.78rem;gap:5px}.vcard span .ico:last-child{display:none}.vcard b{font-size:1rem}.vcard small{font-size:.8rem}.vstamp{padding:13px}}
+@media(max-width:420px){.vhigh:has(>:nth-child(4)){grid-template-columns:1fr}.vjump i{display:none}.vcard span .ico:first-child{width:26px;height:26px;padding:4px}}
+@media print{.vcard,.vhi,.vchain,.vsolarplot,.vtotal{break-inside:avoid}.vform .actions,#vresult .actions{display:none}.vsolarplot{overflow:visible}}
+#vpedidos{scroll-margin-top:calc(var(--h) + 16px)}.vfilters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.vfilters label{display:grid;gap:6px;font-size:.84rem;font-weight:600;max-width:100%}.vfilters select{background:var(--paper);border:1px solid var(--slate);padding:9px 11px;border-radius:8px;max-width:100%;min-width:0}.vfilters button{min-height:38px}#vpedidos td:nth-child(5){min-width:260px}#vpedidos td:nth-child(2){min-width:178px}#vpedidos .tag{white-space:nowrap}.vchain{margin-bottom:17px}
