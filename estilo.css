@@ -116,3 +116,22 @@ body.contrast{--ink:#06162d;--text:#051834;--muted:#223a5e;--blue:#002ea3;--line
 @media(max-width:670px){.signal4{align-items:flex-start;flex-wrap:wrap;gap:5px}.signal4>span{flex:1 0 calc(100% - 32px)}.signal4 .link{margin:0 0 0 24px}.yr4{flex-direction:column;align-items:stretch;gap:7px}.duo4{grid-template-columns:1fr}.step4{padding:11px;gap:6px}.step4>b{font-size:.9rem}.step4 small{font-size:.78rem}.key4{gap:7px 12px}.yr4 span{font-size:.72rem}#view .stathead{line-height:1.2;font-size:.85rem}.zstats button .symbol{display:none}}
 @media(max-width:375px){.journey4{grid-template-columns:1fr}#view .stathead{font-size:.75rem}}
 @media print{.signal4 .link,.journey4{display:none}.yr4 .ok4{border-color:var(--teal)}.yr4,.duo4,.zstats{break-inside:avoid}.yr4>div{grid-template-columns:repeat(12,1fr)}#view .step4,.yr4,.duo4{print-color-adjust:exact}}
+
+/* La vista gerencial usa la misma selección de sede y corte en costos y series. */
+#nav .child5 {margin-left:12px;font-size:.84rem}
+.costline5{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.costline5>span{font-size:.935rem;line-height:1.6}
+.costline5>span .ico{margin-right:5px;color:var(--blue)}
+.costs5{min-height:37px}
+#view[data-page=costos] .stat .money strong{font-size:clamp(1.35rem,2.05vw,2rem)}
+#view[data-page=costos] .stat .delta{display:block;line-height:1.4}
+#view[data-page=costos] .stat .delta b{white-space:nowrap}
+#view[data-page=costos] details .box{box-shadow:none;border:0;padding:var(--gap) 0 0}
+.mix5{display:grid;gap:3px}
+.mixrow5{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;gap:3px 12px;padding:6px 8px;border-radius:7px;font-size:.9rem}
+.mixrow5:hover,.mixrow5[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+.mixrow5 b{text-align:right}
+.mixrow5 span:last-child{text-align:right;color:var(--muted);font-size:.825rem}
+.mixrow5 .rail{display:block;height:7px}
+@media(max-width:550px){.costline5{display:grid;gap:9px}.costline5>span{font-size:.88rem}.costs5{width:max-content}.mixrow5{gap:4px 8px}}
+@media print{.costline5 .costs5{display:none!important}.mix5 .rail{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
