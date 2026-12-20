@@ -10,8 +10,8 @@ const pct=(v,b)=>v==null||!b?'ND':(v>b?'+':'')+fmt(100*(v/b-1),1)+' %';
 const label=(v,b)=>!b||v==null?'<span>Sin base comparable</span>':`<b class="${v>=b?'up':'down'}">${icon(v>=b?'trending-up':'trending-down')} ${pct(v,b)}</b><span>vs. 2025</span>`;
 const nav=[
  ['Red asistencial','resumen','layout-dashboard','Resumen ejecutivo'],['','red','hospital','Red de atención'],['','ficha','scan-heart','Ficha RIPS y CIE-10'],['','rips','activity','Demanda y series'],['','oferta','heart-pulse','Oferta y capacidad'],
- ['Gestión económica','bi','chart-no-axes-combined','BI financiero'],['','finanzas','wallet','Registros financieros'],['','costos','coins','Costos hospitalarios'],['','energia','sun','Energía · El Caguán'],
- ['Servicios 2027','piloto','stethoscope','Piloto CAIMI'],['','portafolio','layers','Consultas externas'],['','nota','clipboard-list','Nota técnica · EPS'],['','simulador','calculator','Prefactibilidad'],['','ruta','route','Hoja de ruta'],
+ ['Gestión económica','bi','chart-no-axes-combined','BI financiero'],['','finanzas','wallet','Registros financieros'],['','conciliar','receipt-text','Conciliar Excel'],['','costos','coins','Costos hospitalarios'],['','energia','sun','Energía · El Caguán'],
+ ['Servicios 2027','piloto','stethoscope','Piloto CAIMI'],['','valor','chart-spline','Valor por servicio'],['','portafolio','layers','Consultas externas'],['','nota','clipboard-list','Nota técnica · EPS'],['','simulador','calculator','Prefactibilidad'],['','ruta','route','Hoja de ruta'],
  ['Consultoría','contrato','clipboard-check','Contrato y alcance'],['','fuentes','list-checks','Áreas y fuentes'],['','metodo','book-open','Método e Índigo'],['','entregables','folder-open','Entregables']
 ];
 const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -52,78 +52,7 @@ function spark(arr,i){
  const pts=arr.map((v,j)=>[3+88*j/(arr.length-1),27-(v-lo)/diff*21]);
  return `<svg class="spark" viewBox="0 0 94 34" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${i}" x2="0" y2="100%"><stop stop-color="${theme[i]}" stop-opacity=".21"/><stop offset="1" stop-color="${theme[i]}" stop-opacity=".01"/></linearGradient></defs><path d="M${pts.join(' L')} V34 H3Z" fill="url(#g${i})"/><path d="M${pts.join(' L')}" stroke="${theme[i]}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>`
 }
-function stats(config){
- return `<div class="stats">${config.map(([metric,ic,k],i)=>{
- let arr=series(k),v=total(arr),b=sum(k,ui.site,2025);
- return `<div class="stat s${i}" title="${metric} · ${fmt(v)}${k>=5&&k!==6?' COP':''}"><div class="stathead"><span class="symbol">${icon(ic)}</span>${metric}</div><div class="money"><strong>${k>=5&&k!==6?mill(v):fmt(v)}</strong>${spark(arr,i)}</div><div class="delta">${label(v,b)}</div></div>`
- }).join('')}</div>`
-}
-function trend(){
- const k=ui.metric,s=name(),money=k===5||k===12;
- const vals=[0,1,2,3,4,5,6,12];
- return box('Evolución mensual',s+' · '+(money?'Millones de COP':'Registros por mes'),`<div class="legend">${years.map((y,i)=>`<button class="key ${ui.skip.has(i)?'off':''}" style="--key:${i===2?'var(--slate)':theme[i]}" data-legend="${i}" aria-pressed="${!ui.skip.has(i)}">${y}</button>`).join('')}</div><div class="chart" id="chart"></div><div class="bottomline"><span>${k===1||k===3?'Sin línea donde falta cobertura':'Períodos equivalentes · 2024–2026'}</span><button class="btnlink" data-charttable>${icon('table-2')} Ver tabla</button></div>`,choose('metric','Indicador de la gráfica',vals.map(j=>metrics[j]),vals.indexOf(k)),'chartbox')
-}
-function draw(){
- const el=$('#chart');if(!el)return;
- const k=ui.metric,[a,b]=intervals[ui.interval],X=list(a,b),data=years.map(y=>series(k,ui.site,y)),cashUnit=k===5||k===12,d=cashUnit?1e6:1;
- const active=years.map((_,i)=>i).filter(i=>!ui.skip.has(i));
- const mx=Math.max(1,...active.flatMap(i=>data[i]).filter(n=>n!=null).map(n=>n/d));
- const scale=10**Math.floor(Math.log10(mx/4)),step=Math.ceil(mx/4/scale*2)*scale/2;
- const W=el.clientWidth,H=el.clientHeight,left=W<400?43:54,right=W-16,offset=17,bottom=H-29;
- const xs=i=>left+(right-left)*i/(X.length-1),ys=v=>bottom-(bottom-offset)*v/(4*step*d);
- const col=[theme[0],theme[1],'var(--slate)'];
- const axis=list(0,4).map(i=>`<line x1="${left}" x2="${right}" y1="${ys(i*step*d)}" y2="${ys(i*step*d)}" class="track"/><text x="${left-10}" y="${ys(i*step*d)+4}" text-anchor="end">${fmt(i*step,step%1?1:0)}</text>`).join('')+X.map((v,i)=>`<text x="${xs(i)}" y="${H-4}" text-anchor="middle">${months[v-1]}</text>`).join('');
- let paths='';
- for(const i of [...active].reverse()){
-  let prev=false,ln='',dots='';
-  data[i].forEach((v,j)=>{if(v==null){prev=false;return}ln+=(prev?' L':' M')+xs(j)+' '+ys(v);dots+=`<circle cx="${xs(j)}" cy="${ys(v)}" r="${i?3.7:4.6}" fill="${col[i]}"/>`;prev=true});
-  if(!i&&data[i].every(n=>n!=null))paths+=`<path d="${ln} V${bottom} H${left}Z" fill="url(#area)"/>`;
-  paths+=`<path d="${ln}" fill="none" stroke="${col[i]}" stroke-width="${i===0?3.2:2.4}" stroke-linejoin="round" ${i===2?'stroke-dasharray="6 5"':''}/>${dots}`
- }
- const tt=X.map((v,j)=>{
-  const x=xs(j),l=j?(xs(j-1)+x)/2:Math.max(0,x-28),r=j<X.length-1?(xs(j+1)+x)/2:W;
-  let desc=active.map(i=>years[i]+' · '+(cashUnit?cash:fmt)(data[i][j]));
-  return `<div class="point" tabindex="0" role="img" aria-label="${months[v-1]+' '+desc.join(', ')}" style="left:${l}px;width:${r-l}px;--p:${x-l}px;--tip:${Math.max(0,Math.min(W-194,x-97))-l}px"><span class="hint">${months[v-1]}<br>${desc.join('<br>')}</span></div>`
- }).join('');
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metrics[k]} de ${name()} por mes"><defs><linearGradient id="area" x2="0" y2="100%"><stop stop-color="var(--royal)" stop-opacity=".16"/><stop offset="1" stop-color="var(--royal)" stop-opacity=".01"/></linearGradient></defs>${axis}${paths}</svg>${tt}`;
-}
-function rank(){
- const a=sites.map((s,j)=>[s.name,sum(0,j),j]).sort((a,b)=>b[1]-a[1]);
- return box('Consultas por sede',intervals[ui.interval][2]+' · Siete sedes',`<div class="rank">${a.map(([s,v,j])=>`<button class="bar ${j===ui.site||ui.site===7&&j===6?'selected':''}" data-place="${j}" title="Ver la ficha de ${s}"><label>${s}</label><span class="rail"><i style="width:${100*v/a[0][1]}%"></i></span><b>${fmt(v)}</b></button>`).join('')}</div><div class="bottomline"><span>${fmt(sum(0,all))} en total</span>${link('red','Comparar sedes')}</div>`,'','rankbox')
-}
-function overview(){
- const q=ui.site,choice=q===all?'Siete sedes propuestas':name();
- return top('Resumen ejecutivo','14 sedes en la red · 7 principales en comparación',sf()+tf())+
- stats([['Consultas','stethoscope',0],['Procedimientos','activity',1],['Facturación CEO','receipt-text',5],['Costos operativos','coins',12]])+
- `<div class="split">${trend()}${rank()}</div>`+
- highlights()+
- note('Cómo leer el tablero.',choice+' · '+intervals[ui.interval][2]+'. M indica millones de pesos colombianos. Los RIPS cuentan registros. Las facturas CEO excluyen los controles de capitación ESE y los costos preceden al reparto secundario. Su diferencia no mide rentabilidad.')+
- box('Cobertura del contrato','Contrato 1048 de 2026 · Versión para revisión',mini([['Actividades documentadas','9'],['Áreas con archivos en el corte','9'],['Reportes iniciales','18'],['Complementos en reserva','2']]),link('contrato','Revisar actividades'))
-}
-function siteTable(){
- return box('Comparación de las siete sedes',intervals[ui.interval][2]+' · Por fecha de cada fuente',table(['Sede','AC 2024','AC 2025','AC 2026','26 vs. 25','AP 2026','CEO · M COP','Costo · M COP'],sites.map((s,j)=>[`<button class="btnlink" data-place="${j}">${s.name}</button>`,...[2024,2025,2026].map(y=>fmt(sum(0,j,y))),pct(sum(0,j),sum(0,j,2025)),fmt(sum(1,j)),fmt(sum(5,j)/1e6,2),fmt(sum(12,j)/1e6,2)]),1,ui.site)+fine('AC cuenta registros de consulta y AP, procedimientos. No sumar ambos como pacientes. Los costos se calculan por nombre de centro operativo, excluyendo extramurales.'),exportBtn())
-}
-function red(){
- const j=ui.site===all?6:ui.site,s=sites[j],cap=s.capacity,p=period(j);
- return top('Red de atención','Fichas de las siete unidades propuestas para la fase II',sf()+tf())+siteTable()+
- box('Ficha de '+s.name,'REPS '+s.code+' · Centro de atención '+s.fac+' · Zona '+s.zone.toLowerCase(),
- mini([['Consultas',fmt(p[0])],['Documentos de usuario',fmt(p[2])],['Consultas por documento',p[2]?fmt(p[0]/p[2],2):'ND'],['Servicios declarados en julio',cap[0]],['Consultorios externos',cap[1]],['Registros de planta',cap[7]]])+
- `<div class="actions"><button class="btnlink" data-go="oferta" data-id="${j}">Servicios y capacidad ${icon('arrow-right')}</button><button class="btnlink" data-go="finanzas" data-id="${j}">Detalle financiero ${icon('arrow-right')}</button></div>`,tag(ui.site===7?'Ficha destacada':'Sede seleccionada','teal'))+
- note('Cobertura territorial.','La propuesta del 11 de noviembre contempla seis sedes y el CAIMI sujeto a validación. La autoevaluación institucional registra 14 sedes. El alcance de siete y la zona del CAIMI requieren confirmación de supervisión.')+
- jump('ficha','Ver el perfil de las 14 sedes','Cursos de vida, sexo registrado, episodios estadísticos y condiciones CIE-10.')+box('Identificación de unidades','Códigos distintos por sistema de información',table(['Sede','Zona propuesta','Código REPS','Centro Facturación','Consultorios externos','Consultorios de urgencias'],sites.map(x=>[x.name,x.zone,x.code,x.fac,x.capacity[1],x.capacity[2]]),2,ui.site)+fine('Capacidad REPS del 14/12/2026. Los ceros en capacidad indican ausencia de registro en esa categoría.'),exportBtn())
-}
-function rips(){
- const [a,b]=intervals[ui.interval],s=ui.site;
- const rows=[2024,2025,2026].map(y=>[y,...[0,1,2,3].map(k=>fmt(sum(k,s,y))),fmt(total(loc(s).map(j=>period(j,y)[1]))),s===all?'—':fmt(period(s,y)[2])]);
- const dx=DATA.diag.filter(r=>r[0]===`2026-0${a} a 2026-0${b}`);
- const v=sum(0,caimi),d=period(caimi)[2];
- return top('Demanda y RIPS','Atenciones por fecha observada · Enero de 2024 a septiembre de 2026',sf()+tf())+
- jump('ficha','Explorar CIE-10, episodios y curso de vida','La ficha interactiva permite elegir entre las 14 sedes.')+stats([['Consultas AC','stethoscope',0],['Procedimientos AP','activity',1],['Hospitalización AH','hospital',2],['Urgencias AU','heart-pulse',3]])+
- box('Períodos equivalentes · '+name(),intervals[ui.interval][2].slice(0,-5)+' de cada año',table(['Año','Consultas','Procedimientos','Hospitalización','Urgencias','Claves AC','Doc. usuario AC'],rows)+fine('Los documentos distintos se presentan por sede. No se suman usuarios entre sedes. Las claves AC combinan registro, sede, tipo y número de documento, fecha, procedimiento y diagnóstico. ND indica cobertura insuficiente.'),exportBtn())+
- '<div class="split">'+trend()+box('Perfil del CAIMI','Diagnóstico principal · '+intervals[ui.interval][2],table(['CIE-10 · grupo','Filas AC','Participación'],dx.slice(0,6).map(r=>[r[1],fmt(r[2]),fmt(r[2]/v*100,1)+' %']))+fine('Categorías de tres caracteres sobre '+fmt(v)+' consultas. No mide prevalencia.'))+'</div>'+
- box('Frecuencia y capacidad de respuesta','CAIMI · '+intervals[ui.interval][2],mini([['Documentos distintos',fmt(d)],['Consultas por documento',fmt(v/d,2)],['Claves distintas',fmt(period(caimi)[1])],['Diagnósticos en catálogo',fmt(period(caimi)[3])]])+fine('Una clave repetida puede corresponder a una prestación legítima. La frecuencia no identifica episodios. Para establecer brechas de atención se requieren las remisiones y los pendientes por servicio.'))+
- note('Cortes incompletos.','Se excluyeron octubre–diciembre de 2024 por fechas inconsistentes. Faltan AP y AU en cuatro meses de 2024 y AU en abril de 2025. Los códigos de sede pasan de 23 en mayo a 13 desde junio de 2026. No atribuir automáticamente una caída a menor demanda.','warn')
-}
+function draw(){return zdraw()}
 function oferta(){
  const group=ui.offer,j=ui.site===all?6:ui.site,s=sites[j],c=s.capacity;
  const single=choose('unit','Sede de la ficha',names.slice(0,7),j,'map-pin');
@@ -142,19 +71,9 @@ function oferta(){
  '<input class="search" type="search" id="q" placeholder="Buscar un indicador…" aria-label="Buscar indicador"><p id="count" class="fine" role="status">'+r.length+' indicadores</p><br>'+
  table(['Indicador','Meta',...months],r.map(q=>[esc(q[1]),esc(q[2]||'—'),...q[3].map(x=>x===null?'—':typeof x==='string'?esc(x):fmt(x,3))]),2)+fine('El guion indica un dato ausente. En octubre y noviembre de 2026 la fuente incluye 38 y 17 celdas numéricas, respectivamente. También se muestran los tiempos y porcentajes registrados como texto.'),exportBtn())
 }
-function finanzas(){
+function finHistorico(){
  const s=ui.site,k=ui.fin,y=ui.year;
  let h=top('Gestión financiera','Pesos colombianos · M equivale a un millón de COP',k<=1?sf()+tf():k===2?sf():'')+tabs('fin',['Facturación','Costos','Cartera y glosas','Estados financieros','Presupuesto']);
- if(!k){
-  const rows=[2024,2025,2026].flatMap(y=>[[1,9],[1,10],[7,10],...(y<2026?[[1,12]]:[])].map(([a,b])=>[y,months[a-1]+' – '+months[b-1],fmt(sum(4,s,y,a,b)),cash(sum(5,s,y,a,b)),fmt(sum(6,s,y,a,b))]));
-  return h+jump('bi','Abrir el BI financiero','Estado de resultados, cartera y ejecución presupuestal.')+stats([['Facturas CEO','file-text',4],['Valor CEO','receipt-text',5],['Controles ESE','clipboard-list',6],['Consultas AC','activity',0]])+
-  box('Facturación por período · '+name(),'Ventanas de contraste fijas · Fecha de factura',table(['Año','Período','Facturas CEO','Valor CEO','Controles ESE'],rows,2)+fine('Las ventanas se superponen. No agregarlas. Se toma W una sola vez por documento B y se asigna el mes por fecha X. Los controles de capitación ESE no son facturas ni equivalen a la liquidación reconocida.'),exportBtn())+
-  box('Control de duplicados de la red','34 hojas mensuales · 2024 a octubre de 2026',mini([['Líneas de origen','7.305.327'],['Posibles líneas excedentes','635.985'],['Documentos con diferencias',22]])+fine('La prueba contrasta el múltiplo de la suma del detalle AF con el valor de cabecera W y la repetición de sus atributos. En 2026 se encontraron 9.788 referencias de ingreso compartidas entre CEO y ESE. Una referencia común no prueba un mismo episodio.'))+
-  note('Cambio de cobertura.','Entre enero de 2024 y junio de 2026 coinciden 130.789 documentos del CAIMI en mes y valor con el detalle histórico. Otros 57.735 aparecen solo en la fase I. Se requieren los filtros originales antes de atribuir el cambio a crecimiento de la actividad.','warn')
- }
- if(k===1)return h+jump('costos','Explorar centros y simular costos','Costo directo, reparto y capacidad por servicio.')+stats([['Total operativo','coins',12],['Mano de obra','users',7],['Consumos','layers',9],['Gastos generales','receipt-text',8]])+
- box('Composición del costo · '+name(),intervals[ui.interval][2].slice(0,-5)+' · Antes de verificar el reparto secundario',table(['Componente','2024','2025','2026','26 vs. 25'],[7,8,9,10,11,12].map(m=>[metrics[m],...[2024,2025,2026].map(y=>cash(sum(m,s,y))),pct(sum(m,s),sum(m,s,2025))]),1,5)+fine('Los 33 meses concilian con los tres acumulados. Se agrupan centros operativos por el nombre de la sede, sin extramurales. Falta comprobar los inductores del reparto y cuánto laboratorio del CAIMI presta servicio a otras sedes.'),exportBtn())+
- box('Conciliación histórica del CAIMI','Primer semestre de 2026 · Libro por centros de costo',item(icon('check'),'VIEP33 · Corrección incorporada','El costo de $11.822.187,89 omitido por el subtotal ya se incluyó en octubre. Facturación menos costo arroja −$520.093.638,41 en ese universo histórico.')+item(icon('info'),'Urgencias y Observación · En revisión','El total informado supera las distribuciones en $246.421.769,62. No agregar de nuevo esa diferencia. Mantener separados los costos previos y los absorbidos.'))
  if(k===2){
   const r=loc(s).flatMap(j=>sites[j].debt.map(a=>[names[j],a[0],fmt(a[1]),...a.slice(2).map(cash)]));
   return h+box('Cartera identificada · '+name(),'Saldos por fecha de corte. Las facturas pueden continuar entre cortes.',table(['Sede','Corte','Facturas','Radicada','Por radicar','Más de 360 días','Total'],r,2)+fine('La antigüedad superior a 360 días hace parte del saldo. Las 16.266 facturas de la copia de octubre ya se contaron en el detalle principal.'),exportBtn())+
@@ -198,12 +117,12 @@ function calculate(){
  '<div class="actions"><button class="btnlink" id="saveSim">'+icon('download')+'Guardar escenario CSV</button></div>'
 }
 const docs=[
- ['Informe consolidado','informe.pdf','35 páginas','Evaluación de la red, perfil asistencial, conciliaciones y condiciones para decidir.'],
- ['Presentación ejecutiva','presentacion.pdf','24 diapositivas','Síntesis para la socialización institucional y decisiones de supervisión.','presentacion.pptx'],
- ['Matriz de trazabilidad','trazabilidad.xlsx','5 hojas','Línea de base del 18 dic. Actualizaciones de la versión 2 en las fichas de decisión.'],
- ['Hoja de ruta','ruta.pdf','6 páginas','Verificaciones hasta el cierre y ventanas de implementación condicionadas a aprobación.'],
- ['Anexo técnico','anexo-tecnico.xlsx','13 hojas','Base de siete sedes. Las series de apoyo amplían la lectura a 14 sedes.'],
- ['Anexo financiero','anexo-financiero.xlsx','12 hojas','Base del 18 dic. Costos, conciliación y modelo por evento para cuatro consultas.']
+ ['Informe consolidado','informe.pdf','47 páginas','Evaluación de la red, perfil asistencial, conciliaciones y condiciones para decidir.'],
+ ['Presentación ejecutiva','presentacion.pdf','37 diapositivas','Síntesis para la socialización institucional y decisiones de supervisión.','presentacion.pptx'],
+ ['Matriz de trazabilidad','trazabilidad.xlsx','6 hojas','Objeto, actividades, soportes y solicitudes pendientes por área.'],
+ ['Hoja de ruta','ruta.pdf','9 páginas','Verificaciones hasta el cierre y ventanas de implementación condicionadas a aprobación.'],
+ ['Anexo técnico','anexo-tecnico.xlsx','14 hojas','Siete sedes principales. Las series de apoyo amplían el análisis a 14 sedes.'],
+ ['Anexo financiero','anexo-financiero.xlsx','13 hojas','Costos, conciliación y modelo por evento. Consulte también las simulaciones en Decisiones.']
 ];
 const activities=[
  ['Alistamiento y alcance','Validar unidades funcionales, responsables, cronograma, fuentes y matriz con supervisión.','Siete sedes propuestas. Falta confirmar la selección y los soportes de inicio.','fuentes',2],
@@ -238,7 +157,7 @@ function fuentes(){
  return top('Áreas y fuentes','Inventario de la fase II · Corte del 18 de diciembre de 2026',download('trazabilidad.xlsx','Ver trazabilidad'))+
  box('Nueve áreas con archivos disponibles','93 archivos directos. El alcance de cada fuente determina su uso.',table(['Área','Archivos','Cobertura y control','Explorar'],areas.map(([t,n,c,r],i)=>[t,n,c,`<button data-area="${i}" class="btnlink">Abrir ${icon('arrow-right')}</button>`]),4))+
  note('Tratamiento de información.','El aplicativo publica agregados. Se excluyen historias y datos individuales, listados nominales, correos, archivos fuente, soportes de pago y firmas. La disponibilidad de un archivo no acredita suficiencia ni aprobación.')+
- box('Dos solicitudes actualizadas','Antecedentes del CAIMI recuperados para la versión 2 · Subtécnica',item('15','Servicios de Salud y Ambulatorios','Se recuperaron 5.290 citas del primer semestre de 2026. Faltan turnos, horas pagadas y efectivas, agenda completa por servicio y cobertura del resto de la red.')+item('16','Referencia y Contrarreferencia','Se recuperaron 1.495 gestiones de Urgencias entre julio de 2025 y junio de 2026. Faltan desenlaces, pendientes depurados y demanda ambulatoria por servicio y destino.')+fine('Estos dos estados actualizan la matriz de base del 18 de diciembre. Ver el informe, pp. 15–17, y las fichas de decisión.')+'<div class="actions">'+link('metodo','Ver los agregados')+download('decisiones.xlsx','Decisiones en Excel')+'</div>')+
+ box('Dos solicitudes actualizadas','Antecedentes del CAIMI recuperados para la versión 3 · Subtécnica',item('15','Servicios de Salud y Ambulatorios','Se recuperaron 5.290 citas del primer semestre de 2026. Faltan turnos, horas pagadas y efectivas, agenda completa por servicio y cobertura del resto de la red.')+item('16','Referencia y Contrarreferencia','Se recuperaron 1.495 gestiones de Urgencias entre julio de 2025 y junio de 2026. Faltan desenlaces, pendientes depurados y demanda ambulatoria por servicio y destino.')+fine('Estos dos estados actualizan la matriz de base del 18 de diciembre. Ver el informe, pp. 16–18, y las fichas de decisión.')+'<div class="actions">'+link('metodo','Ver los agregados')+download('decisiones.xlsx','Decisiones en Excel')+'</div>')+
  seguimientoFuentes()
 }
 function ruta(){
@@ -254,10 +173,10 @@ function ruta(){
  note('Límite del cronograma.','Estas fechas no sustituyen los acuerdos de supervisión. El horizonte de implementación no supone una prórroga del contrato.')
 }
 function entregables(){
- return top('Entregables de la consultoría','Contrato 1048 de 2026 · Versión 2 · 20 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
+ return top('Entregables de la consultoría','Contrato 1048 de 2026 · Versión 3 · 20 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
  `<div class="three">${docs.map(([name,file,info,description,alt],i)=>{
  const pdf=file.endsWith('pdf');
- return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):''}</div></section>`
+ return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF y Word':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):pdf?download(file.replace('.pdf','.docx'),'Word'):''}</div></section>`
  }).join('')}</div>`+
  note('Estado de los productos.','Esta versión integra el diagnóstico de base y los complementos de decisión con datos agregados. Las cifras, los escenarios y el portafolio están sujetos a revisión. La publicación no certifica recibo o socialización.','warn')+
  v2downloads()+box('Lectura y trazabilidad','Actividad contractual 9','<p>El informe explica los hallazgos. La presentación resume las decisiones. La matriz relaciona actividades y evidencia, y la hoja de ruta organiza los pasos de validación. Los anexos permiten contrastar los indicadores y ensayar escenarios sin completar las variables desconocidas.</p>',link('contrato','Consultar actividades'))
@@ -277,7 +196,7 @@ const resource=(h,url)=>`<a href="${url}" target="_blank" rel="noopener noreferr
 const vbar=(items,limit)=>`<div class="vbars">${items.map(([k,n,txt],i)=>`<div><small>${k}</small><div><i style="width:${100*Math.min(n/limit,1)}%"></i></div><b>${txt}</b></div>`).join('')}</div>`;
 const stampV=(h,d)=>`<div class="vstamp"><strong>${h}</strong><p>${d}</p></div>`;
 const vhelp=(h,d,items)=>box(h,d,items.map(([h,t],i)=>item(String(i+1).padStart(2,'0'),h,t)).join(''));
-function v2downloads(){return box('Complementos de la versión 2','20 de diciembre de 2026 · Datos de apoyo y criterios de decisión',`<div class="pair">${stampV('Series de apoyo','Datos agregados por sede, diagnósticos, procedimientos y energía para reproducir los análisis.') }${stampV('Fichas de decisión','El análisis actualizado incluye remisiones históricas de Urgencias y agendamiento. Las solicitudes 15 y 16 ya tienen cobertura parcial.')}</div><div class="actions">${download('series-de-apoyo.zip','Series CSV')}${download('decisiones.xlsx','Decisiones en Excel')}${link('metodo','Fuentes y método')}</div>`)}
+function v2downloads(){return box('Anexos de la versión 3','20 de diciembre de 2026 · Datos de apoyo y criterios de decisión',`<div class="pair">${stampV('Series de apoyo','Incluye auditoría financiera, 34 hojas de facturación, comparativos por sede, CIE-10, costos y valores por servicio.') }${stampV('Fichas de decisión · 17 hojas','Conciliación de diciembre de 2024, seguimiento contractual, escenarios por servicio y modelos para EPS y energía.')}</div><div class="actions">${download('series-de-apoyo.zip','Series CSV')}${download('decisiones.xlsx','Decisiones en Excel')}${link('metodo','Fuentes y método')}</div>`)}
 const vsettings={
  solar:[['kwh','Consumo anual medido · kWh',0.01,1e9],['unit','Cargo evitable · COP/kWh',.01,1e6],['power','Potencia estimada · kWp',.01,1e5],['yield','Producción neta · kWh/kWp al año',.01,8760],['self','Autoconsumo simultáneo · %',0,100],['capex','Costo instalado · COP',.01,1e12],['maint','Operación anual · COP',0,1e11]],
  eps:[['pop','Población asignada',1,1e8,1],['eligible','Población susceptible',1,1e8,1],['prob','Probabilidad de uso · %',0,100],['freq','Servicios por usuario que utiliza',1,1e4],['capacity','Cupos efectivos del período',0,1e8,1],['term','Plazo del acuerdo · meses',2,120,1],['period','Revisión cada cuántos meses',1,119,1],['tar','Tarifa neta por evento · COP',0,1e10],['var','Costo variable directo · COP',0,1e10],['fixed','Costo fijo adicional del período · COP',0,1e12]]
@@ -353,7 +272,7 @@ function piloto(){
  const actions=['Necesidad adicional documentada','Habilitación y soportes por sede','Personal, equipos, espacio y referencia','Pagador, exclusiones y tarifa acordada','Capacidad y economía verificadas','Autorización institucional y control de seguridad'];
  let cur=vv.checks[vv.program]??=new Set();
  return top('Piloto asistencial del CAIMI','Portafolio para evaluar con la ESE y las EPS · Vigencia 2027',link('nota','Construir nota técnica'))+
- box('Orden de evaluación','Seleccione una línea para revisar evidencia, condiciones y decisión.',optV('program',programs.map(p=>p[0]))+
+ jump('valor','Comparar ocho servicios por contribución y acceso','Ecografías y consultas especializadas con referencias de facturación del CAIMI.')+box('Orden de evaluación','Seleccione una línea para revisar evidencia, condiciones y decisión.',optV('program',programs.map(p=>p[0]))+
  `<div class="vdecision"><div>${tag(status,vv.program>2?'warn':'teal')}<h2>${name}</h2></div><p>${pay}</p></div>`+
  tagrow([[t1,v1,''],[t2,v2,''],[t3,v3,'']])+fine('Actividad de enero a septiembre de 2026, salvo los cortes de oferta indicados. Las cifras cuentan filas. Los diagnósticos orientan la revisión y no cuantifican casos operables.'))+
  `<div class="pair">${box('Evidencia y límite','Ficha de decisión',stampV('Lo observado',evidence)+stampV('Condiciones por comprobar',needs)+`<div class="actions">${link('ficha','Cruzar CIE-10 y CUPS')}${link('costos','Costear el servicio')}</div>`)}
@@ -421,7 +340,7 @@ function costoMetodo(){
  fine('La Doctrina Contable Pública de la Contaduría General de la Nación (2020, p. 110) es un antecedente sobre cuentas y unidades funcionales. Confirmar el marco contable y catálogo aplicables al cierre. Las revisiones orientan la medición de tiempos, sin trasladar tarifas ni costos de otros hospitales a la ESE.')+normLinks('literatura','tiempo'),link('metodo','Controles de Índigo'))
 }
 function metodo(){
- return top('Método, fuentes e Índigo','Trazabilidad de la versión 2 · Uso de reportes institucionales',link('fuentes','Áreas participantes'))+
+ return top('Método, fuentes e Índigo','Trazabilidad de la versión 3 · Uso de reportes institucionales',link('fuentes','Áreas participantes'))+
  box('Flujo propuesto de conciliación','La ESE comunicó la actualización de Índigo el 4 de diciembre. Esta aplicación analiza exportaciones agregadas y funciona sin conexión al sistema clínico.',
  `<div class="vchain">${[['calendar-days','Agenda','Cupos y horas'],['activity','Atención','Sede y CUPS'],['file-text','RIPS y FEV','Servicios y factura'],['coins','Costos','Centro y reparto'],['wallet','Resultado','Glosa y recaudo']].map(([i,a,b])=>`<div>${icon(i)}<b>${a}</b><small>${b}</small></div>`).join('')}</div>`+
  table(['Reporte a concertar con TIC','Llave operativa propuesta','Control pendiente'],[
@@ -488,16 +407,278 @@ document.addEventListener('click',e=>{
 });
 
 
-const pages={bi:()=>window.biFinanciero(),costos:()=>window.costosHospitalarios()+costoMetodo(),ficha:()=>window.fichaRips(),energia:solar,piloto:piloto,nota:notaEps,metodo:metodo,resumen:overview,red,rips,oferta,finanzas,portafolio:portfolio,simulador:simulator,ruta,contrato,fuentes,entregables};
+// Todas las ventanas conservan los cortes de cada fuente.
+const F=D3, sel3={s:2,y:0,w:3,k:0,month:0,sheet:11,cmp:false,hidden:new Set(),bench:0};
+const vyears=['2026 al corte','2025','2024','Consolidado 2024–2026'],win3=['Ene – sep','Ene – jun','Jul – sep','Vigencia disponible'];
+const classes3=['Consultas AC','Procedimientos AP','Hospitalización AH','Urgencias AU','Facturas CEO · número','Facturación CEO · COP','Controles ESE · número','Mano de obra','Gastos generales','Consumo','Activos fijos','Dispensación','Costos · COP','W por líneas · COP','Control ESE · COP','W por documento · COP','Detalle AF · COP'];
+const arr3=[0,1,2,3,5,4,12,6,13,14,15,16], years3=[2026,2025,2024], yy3=i=>i===3?'2024–2026':years3[i],name3=(s=sel3.s)=>F.areas[s],q3=n=>n==null?'ND':n==='<10'?'&lt;10':fmt(n);
+const options3=F.areas.map((n,i)=>i===0?'Total institucional':n);
+const month3=p=>months[+p.slice(-2)-1]+' '+p.slice(0,4);
+function dates3(i=sel3.y,w=sel3.w){
+ return F.periods.filter(p=>(i===3||+p.slice(0,4)===years3[i])&&(w===3|| +p.slice(-2)<=[9,6,9][w]&&(w!==2||+p.slice(-2)>6)));
+}
+const pos3=(p,k,s=sel3.s)=>F.m[s][F.periods.indexOf(p)]?.[k]??null;
+const cop3=k=>k>=5&&k!==6, pretty3=(k,n,short=false)=>n==null||typeof n==='string'?q3(n):!cop3(k)?fmt(n):short?mill(n):k<=12&&k>=7?'$'+fmt(n,2):cash(n);
+function grouped3(s,y,pr,w=sel3.w,month=0){
+ const group=y===3?years3:[years3[y]],t=dates3(y,w);
+ let source=(month?[t[month-1]]:w===3?group:t).map(p=>F.f[s+'-'+p][pr]);
+ return Object.fromEntries(F.keys.map((key,i)=>[key,total(source.map(r=>r[i]))]));
+}
+function measure3(k,s=sel3.s,y=sel3.y,w=sel3.w){
+ const series=dates3(y,w);let xs=series.map(p=>pos3(p,k,s));
+ let obs=xs.filter(Number.isFinite),non=xs.some(n=>n==='<10');
+ let value=obs.length&&!non?total(obs):null;
+ if(k>=7&&k<=12&&value!=null)value/=100;
+ if([4,5,6,13,14,15,16].includes(k)){
+  const v=grouped3(s,y,k===4||k===5?'CEO':k===6||k===14?'ESE':'TOTAL',w);
+  value=v[({4:'documentos',5:'wUnico',6:'documentos',13:'wBruto',14:'wUnico',15:'wUnico',16:'afBruto'})[k]]
+ }
+ if(k<4)value=F.partial[s+'-'+y+'-'+w][k];
+ const n=xs.filter(x=>x!=null&&x!=='ND').length;
+ const len=y===3?series.length-Number(w===3&&(k<4||k>=7&&k<=12)):y===0&&w===3?(k<4||k>=7&&k<=12?9:10):series.length;
+ const flagged=n<len, reserved=k>=4&&value==null;
+ const cover=reserved?'Desglose reservado':y===3||flagged?`${n} de ${len} meses${value==='<10'?' · reserva':''}`:months[+series[0].slice(-2)-1]+' – '+months[+series[n-1].slice(-2)-1]+' '+yy3(y);
+ return {value,cover,flagged,series,xs,n,non,reserved}
+}
+function profile3(y=sel3.y,s=sel3.s,w=sel3.w){
+ const yr=years3[y],tag=y===3?'Consolidado '+w:yr+'-'+(w===2?'07':'01')+' a '+yr+'-'+(w===1?'06':w===3&&y===1?'12':'09');
+ return F.r[s][F.labels.indexOf(tag)]
+}
+const filter3=(skip=false)=>`<div class="zfilters">${choose('zsite','Sede o conjunto',options3,sel3.s,'map-pin')}${choose('zyear','Vigencia',vyears,sel3.y,'calendar-days')}${skip?'':choose('zrange','Período de cada año',win3,sel3.w)}</div>`;
+const heads3=(h,sub)=>`<div class="ztitle"><div><h1>${h}</h1><p>${sub}</p></div>${filter3()}</div>`;
+function zstats(keys){
+ const labels=['Consultas','Procedimientos','Hospitalizaciones','Urgencias','Facturas CEO','Facturación CEO','Controles ESE','Mano de obra','Gastos generales','Consumo','Activos fijos','Dispensación',sel3.s?'Costos operativos':'Costos de la ESE'];
+ return `<div class="stats zstats">${keys.map((k,i)=>{
+ const {value,cover,xs,flagged,non}=measure3(k);
+ let ov=xs.filter(Number.isFinite);
+ const s1=k<4?'Registros':k===4||k===6?'Documentos':'COP';
+ const detail=pretty3(k,value);
+ let delta='';
+ if(sel3.y<2){
+ const prior=measure3(k,sel3.s,sel3.y+1,sel3.w);
+ const comp=prior.series.filter(p=>sel3.y===1||sel3.w!==3||+p.slice(4)<=(k<4||k>=7&&k<=12?9:10));
+ const pv=comp.map(p=>pos3(p,k));
+ if(!flagged&&Number.isFinite(value)&&pv.length===ov.length&&pv.every(Number.isFinite)&&total(pv)>0){
+ const old=total(pv)/(k>=7&&k<=12?100:1);
+ delta='<span class="zdelta">'+pct(value,old)+' vs. '+yy3(sel3.y+1)+' · mismos meses</span>'
+ }
+ }
+ return `<button class="stat s${i}" data-zmetric="${k}" aria-pressed="${sel3.k===k}" title="${labels[k]} · ${detail} · ${s1}"><span class="stathead"><span class="symbol">${icon(['stethoscope','activity','receipt-text','coins'][i])}</span>${labels[k]}</span><span class="money"><strong>${pretty3(k,value,true)}</strong>${ov.length>1&&!flagged&&ov.length===xs.filter(n=>n!=null).length?spark(ov,i):''}</span><span class="delta"><b class="${flagged?'zpart':''}">${cover}</b>${flagged&&value!=null?' · Parcial':cop3(k)&&value!=null?' · '+detail:''}</span>${delta}</button>`
+ }).join('')}</div>`
+}
+const sync3=()=>{ui.site=sel3.s>=3&&sel3.s<=9?sel3.s-3:7;ui.interval=({3:0,0:0,1:2,2:1})[sel3.w];window.ripsPeriodo(name3(),sel3.y,sel3.w)};
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#ficha"]')&&['red','resumen','rips','finanzas'].includes(ui.page))sync3()});
+window.sincronizarV3=(s,y,w)=>{sel3.s=s==='Todos los códigos'?0:F.areas.indexOf(s);sel3.y=y;sel3.w=w;sel3.month=0;sel3.hidden.clear();ui.site=sel3.s>=3&&sel3.s<=9?sel3.s-3:7};
+function chart3(){
+ const k=sel3.k,y=sel3.y,cmp=sel3.cmp&&y!==3;
+ const cohorts=y===3?[3]:cmp?[y,...[0,1,2].filter(j=>j!==y)]:[y];
+ const xx=cmp?dates3(1).map(p=>p.slice(4)):dates3().filter(p=>p!=='202610'||!(k<4||k>=7&&k<=12));
+ const unit=k>=7&&k<=12?100:1;
+ const data=cohorts.map(j=>xx.map(p=>{const val=pos3(cmp?years3[j]+p:p,k);return typeof val==='number'?val/unit:val}));
+ const ticks=xx.map(p=>p.length===2?months[+p-1]:month3(p));
+ return {cohorts,data,ticks,cmp}
+}
+const palette3=['var(--royal)','var(--teal)','var(--slate)'];
+function ztrend(){
+ const k=sel3.k,{cohorts,cmp}=chart3(),options=ui.page==='rips'?arr3.slice(0,4):arr3;
+ const legend=cohorts.map((y,i)=>`<button class="key ${sel3.hidden.has(i)?'off':''}" style="--key:${palette3[i]}" data-zlegend="${i}" aria-pressed="${!sel3.hidden.has(i)}">${yy3(y)}</button>`).join('');
+ return box('Evolución mensual',options3[sel3.s]+' · '+(cop3(k)?'Millones de COP':k===4||k===6?'Documentos':'Registros'),
+ `<div class="legend zlegend">${legend}${sel3.y!==3?`<button class="btnlink" data-zcmp aria-pressed="${cmp}">${cmp?'Solo '+yy3(sel3.y):'Comparar años'}</button>`:''}</div><div id="chart" class="chart"></div><div class="bottomline"><span>${k===13?'W repite la cabecera en cada línea':k===4?'Cuenta de facturas, sin controles ESE':k===5?'W una vez por factura CEO':'Los vacíos indican datos sin soporte o reservados'}</span><button class="btnlink" data-ztable>${icon('table-2')}Ver tabla</button></div>`,choose('zmetric','Indicador de la gráfica',options.map(j=>classes3[j]),options.indexOf(k)),'chartbox')
+}
+function zdraw(){
+ const el=$('#chart');if(!el)return;
+ const k=sel3.k,{cohorts,data,ticks,cmp}=chart3(),active=cohorts.map((_,i)=>i).filter(i=>!sel3.hidden.has(i)),div=cop3(k)?1e6:1;
+ let obs=active.flatMap(i=>data[i]).filter(Number.isFinite).map(x=>x/div);
+ if(!obs.length){el.innerHTML=stampV('Sin serie mensual para esta selección','Revise el período y la cobertura. Los importes de grupos pequeños se reservan.');return}
+ const max=Math.max(.001,...obs),min=Math.min(0,...obs);
+ const mag=10**Math.floor(Math.log10((max-min)/4)),st=Math.ceil((max-min)/4/mag*2)*mag/2,base=Math.floor(min/st)*st,steps=Math.ceil((max-base)/st);
+ const W=el.clientWidth,H=el.clientHeight,left=W<410?45:60,right=W-24,bt=H-29,top=12;
+ if(W<100||H<40)return;
+ const px=i=>left+(right-left)*i/(ticks.length-1),py=v=>bt-(bt-top)*(v/div-base)/(steps*st),stride=Math.max(1,Math.ceil(ticks.length*(sel3.y===3?64:31)/(right-left)));
+ const axis=list(0,steps).map(i=>`<line class="track" x1="${left}" x2="${right}" y1="${py((base+i*st)*div)}" y2="${py((base+i*st)*div)}"/><text x="${left-7}" y="${py((base+i*st)*div)+4}" text-anchor="end">${fmt(base+i*st,Math.max(0,-Math.floor(Math.log10(st))+(st%1?1:0)))}</text>`).join('')+
+ ticks.map((t,i)=>{let last=i===ticks.length-1;return last||i%stride===0&&ticks.length-1-i>=stride?`<text text-anchor="middle" x="${px(i)}" y="${H-4}">${sel3.y===3?t.replace(' 20',' ’'):t.slice(0,3)}</text>`:''}).join('');
+ const strokes=active.slice().reverse().map(i=>{
+ let line='',dots='',start=true;
+ data[i].forEach((v,j)=>{if(!Number.isFinite(v)){start=true;return}
+ line+=(start?' M':' L')+px(j)+' '+py(v);start=false;dots+=`<circle cx="${px(j)}" cy="${py(v)}" r="${ticks.length>20?3.1:4.3}" fill="${palette3[i]}"/>`});
+ return (!i&&data[i].every(Number.isFinite)?`<path d="${line} V${bt} H${left}Z" fill="url(#area)"/>`:'')+`<path d="${line}" stroke="${palette3[i]}" stroke-width="${i?2.1:3}" fill="none" ${i===2?'stroke-dasharray="6 5"':''}/>${dots}`
+ }).join('');
+ const hints=ticks.map((t,j)=>{const x=px(j),l=j?(px(j-1)+x)/2:x-15,r=j===ticks.length-1?W:(px(j+1)+x)/2;
+ const desc=active.map(i=>(cmp?yy3(cohorts[i])+' · ':'')+pretty3(k,data[i][j]));
+ return `<div class="point" role="img" tabindex="0" aria-label="${t+' · '+desc.join(' / ')}" style="left:${l}px;width:${r-l}px;--p:${x-l}px;--tip:${Math.max(0,Math.min(W-190,x-95))-l}px"><span class="hint">${t}<br>${desc.join('<br>')}</span></div>`}).join('');
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="${classes3[k]+' de '+name3()}" role="img"><defs><linearGradient id="area" x2="0" y2="100%"><stop stop-color="var(--royal)" stop-opacity=".16"/><stop offset="1" stop-color="var(--royal)" stop-opacity=".01"/></linearGradient></defs>${axis}${strokes}</svg>${hints}`
+}
+function zrank(){
+ const k=sel3.k,g=sel3.s===2||sel3.s>=3&&sel3.s<=9?2:1,ids=list(3,g===2?9:16);
+ const a=ids.map(j=>[j,measure3(k,j).value]).sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+ const max=Math.max(1,...a.map(v=>v[1]).filter(Number.isFinite));
+ return box(classes3[k].split(' · ')[0]+' por sede',name3(g)+' · '+yy3(sel3.y)+(cop3(k)?' · M COP':''),
+ `<div class="rank zrank">${a.map(([j,v])=>`<button class="bar ${j===sel3.s||sel3.s<3&&j===9?'selected':''}" data-zsite="${j}" aria-label="${name3(j)+' · '+pretty3(k,v)}"><span>${name3(j)}</span><span class="rail"><i style="width:${Number.isFinite(v)?Math.max(0,v*100/max):0}%"></i></span><b>${pretty3(k,v,true)}</b></button>`).join('')}</div><div class="bottomline"><span>${pretty3(k,measure3(k,g).value,true)} · ${name3(g).toLowerCase()}</span>${link('red','Comparar sedes')}</div>`,'','rankbox')
+}
+const zrow=(y,s=sel3.s,ks=[0,1,4,5,6,12])=>ks.map(k=>{const m=measure3(k,s,y);return pretty3(k,m.value)+(m.flagged&&m.value!=null?' *':'')});
+function zcompare(rips=false){
+ const rr=[2,1,0,3].map(y=>{const p=profile3(y);return [yy3(y),...zrow(y,sel3.s,rips?[0,1,2,3]:undefined),...(rips?[q3(p[2]),q3(p[1]),q3(p[6])]:[])]});
+ return box(rips?'Demanda y episodios':'Vigencias y consolidado',options3[sel3.s]+' · '+win3[sel3.w]+(rips?'':' · COP'),
+ table(rips?['Vigencia','Consultas','Procedimientos','Hospitalización','Urgencias','Claves AC','Documentos AC','Episodios']:['Vigencia','Consultas','Procedimientos','N.º CEO','Facturación CEO','N.º controles ESE','Costos'],rr,1,[2,1,0,3].indexOf(sel3.y))+
+ fine('Un asterisco indica un subtotal de meses con datos. ND marca un dato insuficiente o reservado. Los años y su consolidado se superponen. Los documentos y episodios se recalculan en el conjunto.')+fine('RIPS 2024 sin octubre a diciembre por fechas incompatibles. También faltan AP y AU en abril, mayo, julio y agosto de 2024 y AU en abril de 2025. La vigencia completa de 2025 incluye el último trimestre. Para comparar las mismas fechas, seleccione Ene – sep.'),exportBtn())
+}
+function zcoverage(){
+ const sel=dates3(),rips=sel.filter(t=>pos3(t,0)!=null),cost=sel.filter(t=>pos3(t,12)!=null);
+ const fmtM=a=>sel3.y===3?a.length+' meses':month3(a.at(-1));
+ return `<div class="zcoverage">${icon('calendar-days')}<strong>Último dato${sel3.y===3?' · acumulado':''}</strong><span>Consultas · ${fmtM(rips)}</span><span>Facturación · ${fmtM(sel)}</span><span>Costos · ${fmtM(cost)}</span>${link('conciliar','Conciliar importes')}</div>`
+}
+function zover(){
+ return heads3('Resumen ejecutivo','14 sedes · 7 principales · Total institucional')+zstats([0,1,5,12])+zcoverage()+
+ `<div class="split">${ztrend()}${zrank()}</div>`+
+ zcompare()+highlights()+
+ note('Alcance de cada fuente.','El total institucional comprende todos los códigos y centros, incluidos administrativos y extramurales en Costos. Las siete y catorce sedes son subconjuntos y usan centros operativos sin extramurales. La facturación CEO excluye controles ESE y no se puede restar del costo como resultado contable. M indica millones de pesos.')+
+ box('Cobertura del contrato','Contrato 1048 de 2026 · Versión de revisión',mini([['Actividades documentadas','9'],['Áreas con archivos','9'],['Solicitudes iniciales','18'],['Complementos en reserva','2']]),link('contrato','Revisar actividades'))
+}
+function zdemand(){
+ const p=profile3();
+ return heads3('Demanda y RIPS','Fecha de atención · Consultas, procedimientos, hospitalización y urgencias')+zstats([0,1,2,3])+
+ jump('ficha','Explorar la ficha de '+name3(),'Diagnóstico CIE-10, episodios y cursos de vida para la selección actual.')+zcompare(true)+
+ `<div class="split">${ztrend()}${zrank()}</div>`+
+ box('Frecuencia y recurrencia',options3[sel3.s]+' · '+yy3(sel3.y),mini([['Días por condición',q3(p[5])],['Episodios estimados',q3(p[6])],['Documentos con repetición',q3(p[7])],['Con recurrencia',q3(p[8])]])+fine('El mismo documento y grupo principal de diagnóstico inician otro episodio después de más de 30 días. Los períodos sin datos pueden fragmentar episodios.'))+
+ zmonthly([0,1,2,3])
+}
+function zmonthly(keys){
+ return box('Detalle mensual',options3[sel3.s]+' · '+yy3(sel3.y),table(['Mes',...keys.map(k=>classes3[k])],dates3().map(p=>[month3(p),...keys.map(k=>{let v=pos3(p,k);return pretty3(k,v!=null&&k>=7&&k<=12?v/100:v)})]))+fine('Los importes se presentan en pesos. Un cero corresponde a una fuente disponible. ND y los recuentos inferiores a diez no se convierten en cero.'),exportBtn())
+}
+function zred(){
+ const j=sel3.s<3?9:sel3.s,t=F.mapa[j-3],s=sites[j-3],p=profile3(sel3.y,j);
+ return heads3('Red de atención','Seleccione una sede para consultar su ficha')+
+ box('Comparación de sedes',vyears[sel3.y]+' · '+win3[sel3.w]+' · COP',
+ table(['Ámbito','Consultas','Procedimientos','N.º CEO','Facturación CEO','N.º controles ESE','Costos'],F.areas.map((t,i)=>[`<button class="btnlink" data-zsite="${i}">${options3[i]}</button>`,...zrow(sel3.y,i)]),1,sel3.s)+fine('Las tres primeras filas son agregados superpuestos. El costo total institucional incluye administrativos, extramurales y otros centros. * Subtotal de meses válidos. ND indica reserva o insuficiencia.'),exportBtn())+
+ box('Ficha de '+t.sede,'REPS '+t.reps+' · Centro de atención '+t.centro,mini([['Consultas AC',q3(p[0])],['Documentos AC',q3(p[1])],['Episodios',q3(p[6])],...(s?[['Servicios declarados en julio',s.capacity[0]],['Consultorios externos',s.capacity[1]],['Registros de planta',s.capacity[7]]]:[])])+
+ `<div class="actions"><button class="btnlink" data-zopen="ficha" data-zid="${j}">Ver ficha RIPS</button><button class="btnlink" data-zopen="finanzas" data-zid="${j}">Ver facturación</button>${s?`<button class="btnlink" data-go="oferta" data-id="${j-3}">Servicios y capacidad</button>`:''}</div>`,tag(sel3.s<3?'Ficha destacada':'Sede seleccionada','teal'))+
+ box('Identificación de unidades','Códigos por sistema · Capacidad de las siete principales al 14 dic 2026',table(['Sede','Zona propuesta','REPS','Centro','Consultorios externos','Urgencias'],F.mapa.map((r,i)=>[r.sede,sites[i]?.zone||'Rural',r.reps,r.centro,sites[i]?.capacity[1]??'ND',sites[i]?.capacity[2]??'ND']),2,j-3)+fine('La selección de las siete sedes y la zona del CAIMI requieren confirmación de supervisión. El centro de costos utiliza otra codificación.'),exportBtn())
+}
+const recon3=(a,b,c)=>table(['Concepto','Total','CEO · facturas','ESE · controles'],[['Líneas','filas',fmt],['W · Suma de líneas','wBruto',cash],['Menos W repetido','wRepetido',cash],['W · Una vez por B','wUnico',cash],['Documentos distintos','documentos',fmt],['Detalle AF','afBruto',cash],...(a.excesoAF==null?[]:[['Posible exceso AF','excesoAF',cash],['AF ajustado','afAjustado',cash],['Diferencia AF ajustado − W único','delta',cash],['Documentos con diferencia','diferencias',fmt]])].map(([h,k,fn])=>[h,...[a,b,c].map(r=>fn(r[k]))]),1,3);
+function bridge3(a,b,c){
+ return `<div class="zbridge">${[['Suma de W',a.wBruto,fmt(a.filas)+' líneas'],['Menos W repetido',a.wRepetido,fmt(a.filasRepeticionW)+' posiciones adicionales'],['Total por documento',a.wUnico,fmt(a.documentos)+' documentos B']].map(([h,v,l],i)=>`<div class="theme${i===1?4:i===2?1:0}">${i?'<b>'+(i===1?'−':'=')+'</b>':''}<span>${h}<strong>${cash(v)}</strong><small>${l}</small></span></div>`).join('')}</div>`+
+ `<div class="zdistribution"><div><strong>Facturas CEO</strong><b>${cash(b.wUnico)}</b>${fmt(b.documentos)} documentos</div><div><strong>Controles ESE</strong><b>${cash(c.wUnico)}</b>${fmt(c.documentos)} documentos</div></div>`+
+ fine('Cada línea puede corresponder a un servicio distinto con el mismo total de cabecera. Al contar W una vez por número B se conservan esos servicios. Los controles de capitación requieren la liquidación contractual para determinar el ingreso.')
+}
+function zfact(){
+ const ps=dates3(),m=sel3.month,group=['TOTAL','CEO','ESE'].map(pr=>grouped3(sel3.s,sel3.y,pr,sel3.w,m)),[a,b,c]=group;
+ const periods=m?[ps[m-1]]:ps;
+ return box('Del Excel a la facturación CEO',options3[sel3.s]+' · Fecha de factura X · COP',
+ bridge3(...group)+recon3(...group)+fine('El estado «Facturado» aparece en los dos prefijos. La columna E distingue la clase de documento. El ajuste de AF exige indicios de copia de todo el detalle. Es independiente de la repetición de W.')+
+ `<div class="actions">${exportBtn()}${link('conciliar','Contrastar con la hoja original')}</div>`,
+ choose('zmonth','Filtrar facturación por mes',['Todo el período',...ps.map(month3)],m,'calendar-days'))+
+ box('Factura y control por mes','Diferencia = AF ajustado − W por documento · COP',table(['Mes','Líneas','W sin depurar','W único','N.º CEO','Valor CEO','N.º ESE','Control ESE','AF bruto','Diferencia'],periods.map(p=>{let [t,e,f]=['TOTAL','CEO','ESE'].map(pr=>grouped3(sel3.s,sel3.y,pr,sel3.w,ps.indexOf(p)+1));return [month3(p),fmt(t.filas),cash(t.wBruto),cash(t.wUnico),fmt(e.documentos),cash(e.wUnico),fmt(f.documentos),cash(f.wUnico),cash(t.afBruto),cash(t.delta)]}))+fine('Se reservan los importes por prefijo en grupos pequeños. Los totales anuales se calculan en origen. Si la ventana no cuenta con información suficiente se indica ND.'),exportBtn())+
+ note('Cobertura histórica.','Entre enero de 2024 y junio de 2026 se identificaron 57.735 documentos del CAIMI exclusivos del detalle histórico de Fase I. Se conservan fuera de los libros de Fase II hasta conciliar los filtros de origen.','warn')
+}
+function zreconcile(){
+ const h=F.h[sel3.sheet],g=['TOTAL','CEO','ESE'].map(pr=>grouped3(0,3,pr,3,sel3.sheet+1));
+ const items=[h,h.CEO,h.ESE];
+ return top('Conciliación de facturación','Total institucional · Reproducción de Excel por hoja física',choose('zsheet','Hoja original',F.h.map(t=>t.nombre+' '+t.periodo.slice(0,4)),sel3.sheet,'file-spreadsheet'))+
+ box(h.nombre+' '+h.periodo.slice(0,4)+' · '+h.rango,'Libro de Facturación · W, Total Factura · COP',bridge3(...items)+recon3(...items)+fine('La columna B conserva el prefijo como parte del número de documento. Se incluyen filas ocultas. No sume las cabeceras de hojas distintas, pues hay documentos que aparecen en más de una.')+
+ `<div class="actions"><button data-zdate class="primary">Abrir este mes por fecha de factura ${icon('arrow-right')}</button>${exportBtn()}</div>`)+
+ box('Hoja de Excel y fecha de factura','Mismo mes nominal · Total institucional',table(['Medida','Hoja física','Fecha X','Fecha menos hoja'],[['Filas','filas',fmt],['Suma de W','wBruto',cash],['N.º de documentos','documentos',fmt],['W por documento','wUnico',cash],['CEO por documento','wUnico',cash,1],['Controles ESE','wUnico',cash,2],['Detalle AF','afBruto',cash]].map(([t,k,op,j=0])=>[t,op(items[j][k]),op(g[j][k]),op(g[j][k]-items[j][k])]))+
+ fine('En esta hoja hay '+fmt(h.fueraMes)+' líneas con fecha fuera de mes. El tablero asigna el mes con X y depura B sobre todos los libros. En FEBRERO 2025 hay 109.416 líneas de enero. En MAYO 2026 hay 14.029 de julio.'),exportBtn())+
+ box('Conciliación de los 34 meses','Todos los centros · 1 ene 2024 al 31 oct 2026 · COP',recon3(...['TOTAL','CEO','ESE'].map(pr=>grouped3(0,3,pr,3)))+
+ fine('Se examinaron 7.305.327 líneas. Hay 635.985 posibles copias de detalle en documentos con AF equivalente al doble o triple de W y multiplicidad coincidente de los atributos de línea. Tras el ajuste analítico quedan 22 documentos con diferencias por un neto de −$161.417. El análisis conserva W una vez por B. Se requiere revisión de Facturación para resolver las diferencias.')+fine('Los 43.826 documentos entre hojas se cuentan una vez al consolidar por fecha. Los controles ESE no se reconocen como ventas a partir de esta exportación.'),exportBtn())+
+ box('Control hoja por hoja','Abra una pestaña para reproducir su suma de Excel.',table(['Hoja','Rango','Líneas','W bruto','W por B en la hoja','AF bruto','Fuera del mes'],F.h.map((r,i)=>[`<button class="btnlink" data-zsheet="${i}">${month3(r.periodo)}</button>`,r.rango,fmt(r.filas),cash(r.wBruto),cash(r.wUnico),cash(r.afBruto),fmt(r.fueraMes)]),2,sel3.sheet),exportBtn())+
+ box('Soportes de la revisión','Archivos por área y período, con valores de control y observaciones.',`<div class="actions">${download('series-de-apoyo.zip','Descargar anexos de auditoría')}${link('bi','Abrir BI financiero')}${link('finanzas','Facturación por sede')}</div>`)
+}
+function zfinance(){
+ const k=ui.fin;
+ if(k>1)return finHistorico();
+ const z=heads3('Registros financieros',k?'Costo por centro · Antes del reparto secundario':'Facturas emitidas y controles de capitación')+tabs('fin',['Facturación','Costos','Cartera y glosas','Estados financieros','Presupuesto']);
+ if(!k)return z+jump('conciliar','Reproducir la columna W de Excel','Elegir cualquiera de las 34 hojas y comparar su suma con el mes de la factura.')+zfact();
+ return z+box('Costo por componente',options3[sel3.s]+' · '+win3[sel3.w]+' · COP',table(['Componente','2024','2025','2026','Acumulado'],[7,8,9,10,11,12].map(m=>[m===12?'Total':classes3[m],...[2,1,0,3].map(y=>pretty3(m,measure3(m,sel3.s,y).value))]),1,5)+fine('2024 y 2025 incluyen hasta diciembre. El corte de 2026 llega a septiembre. La institución incluye costos de administración, otros operativos y extramurales. Los grupos de sedes solo incluyen los centros operativos identificados sin extramurales.'),exportBtn())+
+ zmonthly([7,8,9,10,11,12])+jump('costos','Centro de costos y simulador','Analizar por cuenta y estimar costos por prestación.')+
+ note('Revisión pendiente.','En dos centros administrativos hay 102 coincidencias entre Consumo y Dispensación por centro, cuenta, mes, tercero e importe. Un lado de los pares suma $83.508.275,16. No se descontaron del total institucional.')
+}
+const hypothesis=[['Horas del bloque',4,.01,24],['Costo profesional · COP/h',120000,0,1e8],['Apoyo fijo por bloque · COP',60000,0,1e10],['Eventos nuevos por bloque',8,1,1000],['Valor reconocido · % de la mediana',90,0,100],['Variable por ecografía · COP',15000,0,1e8],['Variable por consulta · COP',5000,0,1e8],['Otras cargas por bloque · COP',0,0,1e10]];
+let trial=hypothesis.map(r=>r[1]);
+function zresult(){
+ if(trial.some((n,i)=>n===''||!Number.isFinite(+n)||+n<hypothesis[i][2]||+n>hypothesis[i][3]||i===3&&!Number.isInteger(+n)))return note('Revise los campos.','Use valores válidos. Los eventos requieren un entero positivo y el reconocimiento debe estar entre 0 y 100 %.','warn');
+ const [hrs,rate,base,n,net,vi,vc,burden]=trial.map(Number),fixed=hrs*rate+base+burden;
+ const values=F.cs.filter(r=>!sel3.bench||r[12]!=null).map(([code,t,r,d,median,...rest])=>{
+ const m=sel3.bench?rest[7]:median;
+ const u=m*net/100-(code.startsWith('88')?vi:vc),amount=u*n-fixed;
+ return {code,t,u,amount,eq:u>0?Math.ceil(fixed/u):null}
+ }).sort((a,b)=>b.amount-a.amount);
+ const ceiling=Math.max(1,...values.map(x=>Math.abs(x.amount)));
+ return (values[0].amount>0?stampV('Mayor contribución del escenario · '+values[0].t,cash(values[0].amount)+' por bloque con '+n+' eventos. Antes de ofertar, validar tarifa por pagador, capacidad adicional, habilitación y demanda referida.'):stampV('Sin contribución positiva','Ninguna alternativa cubre los costos del escenario. Revise la actividad incremental y los costos.'))+
+ `<div class="zscales">${values.map(x=>`<div><span>${x.t}</span><i><b style="background:var(--${x.amount<0?'red':'teal'});width:${100*Math.abs(x.amount)/ceiling}%"></b></i><strong>${cash(x.amount)}</strong></div>`).join('')}</div>`+
+ table(['CUPS','Aporte por evento','Equilibrio','6 eventos',n+' · elegido','10 eventos'],values.map(x=>[x.code,cash(x.u),x.eq==null?'Sin margen':fmt(x.eq),cash(6*x.u-fixed),cash(x.amount),cash(10*x.u-fixed)]))+
+ fine('Fijos por bloque '+cash(fixed)+'. Aporte por evento = mediana de la línea × porcentaje reconocido − variable. Contribución = eventos × aporte − fijos. Equilibrio redondeado hacia arriba. La barra representa la magnitud. Un saldo negativo aparece en rojo.')+
+ `<div class="actions"><button class="btnlink" data-zsave>${icon('download')}Exportar escenario</button></div>`
+}
+function zproposal(){
+ return top('Servicios de mediana complejidad','CAIMI · Priorización económica y acceso para Neiva y Huila',link('piloto','Ver condiciones del piloto'))+
+ box('Qué validar primero','Dos objetivos con indicadores diferentes',`<div class="pair">${stampV('Potencial económico · Ecografía','Verificar primero abdomen total y vías urinarias. Las medianas de las líneas CEO son altas y hay actividad local. Comprobar que el pagador y la modalidad se repitan en el contrato propuesto, junto con lectura, insumos, mantenimiento y capacidad de respaldo.') }${stampV('Acceso · Ruta materna y Pediatría','Evaluar una agenda de consulta y apoyo diagnóstico con continuidad para gestantes y niños. Distinguir primera vez, control y ecografía, y evitar cobros por separado cuando estén incluidos en un paquete.')}</div>`+fine('El orden de prioridad parte del ejemplo inicial. La simulación permite probar cuánto se sostiene al cambiar los supuestos.'))+
+ box('Actividad y valor observado','CAIMI · Enero a septiembre de 2026 · Pesos por unidad',
+ table(['Prestación','CUPS','Filas RIPS','Docs. CEO¹','Mediana','Mínimo','Máximo'],F.cs.map(([c,t,r,d,m,a,b])=>[t,c,fmt(r),fmt(d),cash(m),cash(a),cash(b)]),2)+
+ fine('¹ Muestra de facturas CEO del centro 0547 con suma de AF igual a W, AF y cantidad AD positivos en la línea elegida y al menos diez documentos por código. Mediana de AF/AD por línea. De 70.874 facturas CEO institucionales, 61.342 concilian en bruto antes de seleccionar sede y CUPS.')+fine('RIPS usa fecha de atención. Facturación usa fecha X. Las columnas no miden el mismo universo. Las medianas describen la muestra, sin equivalencia automática con una tarifa ofertable o con el recaudo.'),exportBtn())+
+ box('Qué cambia al exigir contrato','Clasificación de la columna E · Concentración por código de entidad AI',
+ table(['CUPS','Entidades','Mayor % de AF','Mediana sin la mayor','Docs. con contrato','Mediana con contrato'],F.cs.map(r=>[r[0],r[8],fmt(r[9],2)+' %',cash(r[10]),fmt(r[11]),cash(r[12])]))+
+ fine('El mayor porcentaje se mide sobre el valor de las líneas de cada CUPS en la muestra completa. En 7 servicios la mediana se mantiene al retirar esa entidad. ND indica menos de diez documentos para estimar o divulgar el resultado.')+
+ note('Riesgo de concentración.','Entre las líneas clasificadas con contrato, una sola entidad concentra el 93,99 % del valor de abdomen total y el 90,67 % del de vías urinarias. Confirmar la vigencia, el pago y la posibilidad de negociar con otras EPS. En la muestra general, 96 de 163 líneas de abdomen y 101 de 152 de vías urinarias figuran sin contrato.','warn'),exportBtn())+
+ box('Comparar la contribución por bloque','Hipótesis editables · Cada alternativa utiliza un bloque independiente',
+ '<div class="vlinks">'+choose('zbench','Referencia de facturación',['Muestra CEO · 8 servicios','Con contrato · 6 servicios'],sel3.bench)+'</div><br>'+
+ `<form id="trial3" class="vinputs">${hypothesis.map(([t,v,min,max],i)=>`<label>${t}<input type="number" name="d${i}" value="${esc(trial[i])}" min="${min}" max="${max}" step="${i===3?1:'any'}" required></label>`).join('')}</form>`+
+ fine('Se prueban 6, 8 y 10 eventos en una agenda hipotética de 10 cupos. Los tiempos no constituyen un estándar clínico. Cambie el escenario solo con capacidad y demanda adicionales verificables. En otras cargas incluya amortización de equipos, apoyos adicionales y contribución cedida al desplazar actividad.')+
+ `<div id="out3" aria-live="polite">${zresult()}</div>`,`<button data-zreset class="secondary">Restablecer ejemplo</button>`)+
+ vhelp('Prueba de resolución en red','Criterios propuestos para la ESE y el hospital receptor',[
+ ['Validar el servicio y el comprador','Calidad debe confirmar REPS por sede y modalidad, profesionales, equipos y apoyos. Acordar con la EPS el CUPS, tarifa neta, exclusiones de cápita y población. Separar las órdenes nuevas de las atendidas en otra sede de la ESE.'],
+ ['Medir la descongestión','Solicitar a Referencia y al hospital receptor la lista ambulatoria depurada por especialidad y destino. Medir la proporción de solicitudes elegibles resueltas en CAIMI sin duplicar atención, el cambio en espera mediana y cuántos cupos se liberaron efectivamente en otra institución.'],
+ ['Decidir por resultados','Continuar solo con contribución incremental positiva después de inversiones, oportunidad y seguridad conservadas y reducción documentada de derivaciones. La ocupación global de 2025 no describe cada servicio ni los censos diarios de urgencias.'],
+ ['Diferir apertura quirúrgica y alta complejidad','Antes de ofertar herniorrafias se necesita un estudio separado de infraestructura, referencia y costos. Excluir apendicectomías y alta complejidad del piloto ambulatorio. El diagnóstico por sí solo no acredita un procedimiento trasladable.']])+
+ box('Fuentes de la comparación','ESE Carmen Emilia Ospina (2026), RIPS y Relación de facturas y registro de servicios · Consulta externa especializada e imágenes según el servicio aplicable.',normLinks('habi','habilita','decreto','cups')+`<div class="vlinks">${resource('ESE · Acta de gestión 2025, pp. 4–5','https://esecarmenemiliaospina.gov.co/wp-content/uploads/2025/09/Acta-Entrega-gerente-Julio-Cesar-Quintero-Vieda-5-junio-2025.pdf#page=4')}${resource('Hospital Universitario de Neiva · Informe 2025, pp. 31–32','https://hospitalneiva.gov.co/wp-content/uploads/2026/01/INFORME-DE-GESTION-HUN-VIGENCIA-2025-30enero26-v2-1.pdf#page=31')}</div>`,link('nota','Armar la nota EPS'))
+}
+function zshow(id){
+ sync3();render();if(id)$('#'+id)?.focus({preventScroll:true})
+}
+document.addEventListener('input',e=>{
+ if(e.target.closest('#trial3')){trial=Array.from(new FormData($('#trial3')).values());$('#out3').innerHTML=zresult()}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='trial3')e.preventDefault()});
+document.addEventListener('change',e=>{
+ const t=e.target,k={zsite:'s',zyear:'y',zrange:'w',zsheet:'sheet',zmonth:'month',zmetric:'k',zbench:'bench'}[t.id];
+ if(!k)return;
+ sel3[k]=k==='k'?arr3[+t.value]:+t.value;
+ if(!['sheet','month'].includes(k))sel3.month=0;
+ sel3.hidden.clear();zshow(t.id)
+});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ const d=btn.dataset;
+ if('zopen'in d){sel3.s=+d.zid;sync3();if(d.zopen==='finanzas')ui.fin=0;gotoPage(d.zopen)}
+ if('zmetric'in d||'zsite'in d||'zcmp'in d||'zlegend'in d){
+ if('zmetric'in d)sel3.k=+d.zmetric;
+ if('zsite'in d){sel3.s=+d.zsite;sel3.month=0}
+ if('zcmp'in d)sel3.cmp=!sel3.cmp;
+ if('zlegend'in d){let i=+d.zlegend;if(sel3.hidden.has(i))sel3.hidden.delete(i);else if(sel3.hidden.size<chart3().cohorts.length-1)sel3.hidden.add(i);else return}
+ else sel3.hidden.clear();
+ const attr=Object.keys(d).find(k=>k.startsWith('z'));
+ zshow();$(`[data-${attr}="${d[attr]}"]`)?.focus({preventScroll:true})
+ }
+ if('ztable'in d){
+  const {ticks,cohorts,data}=chart3();
+  show(classes3[sel3.k]+' · '+name3(),table(['Mes',...cohorts.map(yy3)],ticks.map((t,i)=>[t,...data.map(row=>pretty3(sel3.k,row[i]))]))+fine('Las series monetarias de esta tabla se presentan en pesos. ND indica falta de soporte o reserva.')+'<br>'+exportBtn(),true)
+ }
+ if('zsheet'in d){sel3.sheet=+d.zsheet;zshow('zsheet');window.scrollTo(0,0)}
+ if('zdate'in d){const p=F.h[sel3.sheet].periodo;sel3.s=0;sel3.y=2026-Number(p.slice(0,4));sel3.month=+p.slice(4);sel3.w=3;sync3();ui.fin=0;gotoPage('finanzas')}
+ if('zreset'in d){trial=hypothesis.map(r=>r[1]);sel3.bench=0;render()}
+ if('zsave'in d)csvFile([['CAIMI · Hipótesis','Sin oferta contractual'],['Muestra',sel3.bench?'CEO con contrato':'CEO'],...hypothesis.map((r,j)=>[r[0],trial[j]]),[],...$$('#out3 tr').map(x=>[...x.cells].map(c=>c.innerText))],'contribucion')
+});
+
+const pages={conciliar:zreconcile,valor:zproposal,bi:()=>window.biFinanciero(),costos:()=>window.costosHospitalarios()+costoMetodo(),ficha:()=>window.fichaRips(),energia:solar,piloto:piloto,nota:notaEps,metodo:metodo,resumen:zover,red:zred,rips:zdemand,oferta,finanzas:zfinance,portafolio:portfolio,simulador:simulator,ruta,contrato,fuentes,entregables};
 const renderNav=()=>$('#nav').innerHTML=nav.map(([g,id,ic,title])=>(g?`<div class="navlabel">${g}</div>`:'')+`<a class="navitem" href="#${id}" ${id===ui.page?'aria-current="page"':''}>${icon(ic)}${title}</a>`).join('');
 function render(){
  tabno=0;
- $('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>Insumos · 18 dic 2026    /    Versión 2 · 20 dic 2026</span></footer>`;
+ $('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>Insumos · 18 dic 2026    /    Versión 3 · 20 dic 2026</span></footer>`;
  if(['bi','costos'].includes(ui.page))window.activarFinanzas?.();if(ui.page==='ficha')window.activarFichaRips?.();if(ui.page==='resumen'||ui.page==='rips')draw();if(ui.page==='simulador')calculate();if(['energia','nota'].includes(ui.page))refreshV2()
 }
 function toggle(flag){document.body.classList.toggle('open',flag);$('#menu').setAttribute('aria-expanded',String(flag));$('#veil').hidden=!flag;$('#menu').setAttribute('aria-label',flag?'Cerrar menú':'Abrir menú')}
 function route(){
  ui.page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'resumen';
+ if(ui.page==='rips'&&sel3.k>3){sel3.k=0;sel3.hidden.clear()}
  document.title=nav.find(x=>x[1]===ui.page)[3]+' | CAIMI · Fase II';toggle(false);renderNav();render();if(innerWidth>1115){const side=$('#sidebar'),cur=$('#nav a[aria-current]');if(cur.offsetTop<side.scrollTop||cur.offsetTop+cur.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=cur.offsetTop-side.clientHeight/2;}window.scrollTo(0,0);$('#principal').focus({preventScroll:true})
 }
 function show(title,body,wide=false){$('#dtitle').textContent=title;$('#modal').classList.toggle('wide',wide);$('#bodymodal').innerHTML=body;$('#modal').showModal()}
@@ -514,7 +695,7 @@ document.addEventListener('change',e=>{
  const v=+el.value;
  if(el.id==='metric'){ui.metric=[0,1,2,3,4,5,6,12][v];ui.skip.clear()}
  else if(el.id==='cal')ui.cal=2026-v;
- else ui[el.id==='unit'?'site':el.id]=v;
+ else ui[el.id==='unit'?'site':el.id]=v;if(el.id==='site'||el.id==='unit'){sel3.s=v===7?2:v+3;sel3.month=0;sync3()}
  const id=el.id;render();$('#'+id)?.focus({preventScroll:true})
 });
 document.addEventListener('input',e=>{
@@ -538,7 +719,7 @@ document.addEventListener('click',e=>{
  if(ds.preview!==undefined){const [title,file]=docs[+ds.preview];show(title,`<iframe title="${title}" src="${file}"></iframe><div class="actions"><a class="link" href="${file}" target="_blank" rel="noopener">Abrir en otra pestaña ${icon('external-link')}</a>${download(file,'PDF')}</div>`,true)}
  if(ds.state){ui[ds.state]=+ds.index;render();$(`[data-state="${ds.state}"][data-index="${ds.index}"]`)?.focus({preventScroll:true})}
  if(ds.place!==undefined){ui.site=+ds.place;const openCard=()=>$('.box:nth-of-type(2)')?.scrollIntoView({block:'center'});if(ui.page!=='red')window.addEventListener('hashchange',openCard,{once:true});gotoPage('red');if(ui.page==='red')openCard()}
- if(ds.go){ui.site=+ds.id;ui.offer=ui.fin=0;gotoPage(ds.go)}
+ if(ds.go){ui.site=+ds.id;sel3.s=ui.site+3;sel3.month=0;sync3();ui.offer=ui.fin=0;gotoPage(ds.go)}
  if(ds.area!==undefined){let i=+ds.area;ui.offer=({0:3,2:2,8:1})[i]??0;ui.fin=({1:2,3:3,4:1,6:4})[i]??0;window.irFinanzas(({1:'Cartera',3:'Balance',6:'Presupuesto'})[i]);gotoPage(areas[i][3])}
  if(ds.legend!==undefined){let i=+ds.legend;if(ui.skip.has(i))ui.skip.delete(i);else if(ui.skip.size<2)ui.skip.add(i);else return;t.classList.toggle('off',ui.skip.has(i));t.setAttribute('aria-pressed',!ui.skip.has(i));draw()}
  if('charttable' in ds){
