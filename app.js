@@ -28,7 +28,7 @@ function choose(id,label,opts,val,ic=''){
 }
 const sf=()=>choose('site','Sede',names,ui.site,'map-pin'),tf=()=>choose('interval','Período comparable',intervals.map(a=>a[2]),ui.interval,'calendar-days');
 const top=(h,t,filters='')=>`<div class="heading"><div><h1>${h}</h1><p>${t}</p></div>${filters?`<div class="filters">${filters}</div>`:''}</div>`;
-const link=(to,text)=>`<a class="link" href="#${to}">${text}${icon('arrow-right')}</a>`;
+const link=(to,text,scope='')=>`<a class="link" href="#${to}"${scope?' data-link-to="'+scope+'"':''}>${text}${icon('arrow-right')}</a>`;
 const line=(h,t='',right='')=>`<div class="line"><div><h2>${h}</h2>${t?`<p>${t}</p>`:''}</div>${right}</div>`;
 const box=(h,t,inner,action='',cls='')=>`<section class="box ${cls}">${line(h,t,action)}${inner}</section>`;
 const note=(h,t,kind='')=>`<div class="note ${kind}">${icon(kind?'circle-alert':'info')}<div><strong>${h}</strong>${t}</div></div>`;
@@ -36,8 +36,8 @@ const fine=t=>`<p class="fine">${t}</p>`,tag=(t,color='')=>`<span class="tag ${c
 const mini=arr=>`<div class="minis">${arr.map(([t,v])=>`<div class="mini"><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const item=(id,title,copy,extra='')=>`<div class="item"><span class="counter">${id}</span><div><h3>${title}</h3><p>${copy}</p></div>${extra}</div>`;
 const tabs=(k,a)=>`<div class="tabs">${a.map((n,i)=>`<button data-state="${k}" data-index="${i}" aria-pressed="${ui[k]===i}" class="${ui[k]===i?'active':''}">${n}</button>`).join('')}</div>`;
-const asset4=f=>/^https?:$/.test(location.protocol)?f+'?v=9':f;
-const download=(file,title='Descargar',cls='secondary')=>`<a class="${cls}" href="${asset4(file)}" download>${icon('download')}${title}</a>`;
+const asset4=f=>/^https?:$/.test(location.protocol)?f+'?v=10':f;
+const download=(file,title='Descargar',cls='secondary')=>`<a class="${cls}" href="${asset4(file)}" download${file.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${icon(file.endsWith('.pdf')&&location.protocol==='file:'?'external-link':'download')}${title}</a>`;
 let tabno=0;
 function table(head,rows,numeric=1,accent=-1,title='Tabla de datos'){
  const c=(t,row)=>row.map((v,j)=>`<${t} ${t==='th'?'scope="col"':''} class="${j>=numeric?'num':''}">${v??'ND'}</${t}>`).join('');
@@ -68,7 +68,7 @@ function oferta(){
  const r=DATA.quality.filter(q=>q[0]===ui.cal);
  return html+box('Indicadores de la ESE','Tablero de Calidad · '+ui.cal+' · Valores en la escala de la fuente',
  '<input class="search" type="search" id="q" placeholder="Buscar un indicador…" aria-label="Buscar indicador"><p id="count" class="fine" role="status">'+r.length+' indicadores</p><br>'+
- table(['Indicador','Meta',...months],r.map(q=>[esc(q[1]),esc(q[2]||'—'),...q[3].map(x=>x===null?'—':typeof x==='string'?esc(x):fmt(x,3))]),2)+fine('El guion indica un dato ausente. En octubre y noviembre de 2026 la fuente incluye 38 y 17 celdas numéricas, respectivamente. También se muestran los tiempos y porcentajes registrados como texto.'),exportBtn())
+ table(['Indicador','Meta',...months],r.map(q=>[esc(q[1]),esc(q[2]??'—'),...q[3].map(x=>x===null?'—':typeof x==='string'?esc(x):fmt(x,3))]),2)+fine('El guion indica un dato ausente. En octubre y noviembre de 2026 la fuente incluye 38 y 17 celdas numéricas, respectivamente. También se muestran los tiempos y porcentajes registrados como texto.'),exportBtn())
 }
 function finHistorico(){
  const s=ui.site,k=ui.fin,y=ui.year;
@@ -77,7 +77,7 @@ function finHistorico(){
   const r=loc(s).flatMap(j=>sites[j].debt.map(a=>[names[j],a[0],fmt(a[1]),...a.slice(2).map(cash)]));
   return h+box('Cartera identificada · '+name(),'Saldos por fecha de corte. Las facturas pueden continuar entre cortes.',table(['Sede','Corte','Facturas','Radicada','Por radicar','Más de 360 días','Total'],r,2)+fine('La antigüedad superior a 360 días hace parte del saldo. Las 16.266 facturas de la copia de octubre ya se contaron en el detalle principal.'),exportBtn())+
   box('Control de saldos de la ESE','Detalle por fecha de corte',table(['Corte','Total ESE','Sin centro','Sin asignar'],DATA.debt.filter(a=>a[1]==='TOTAL ESE').map(a=>{let v=DATA.debt.find(q=>q[0]===a[0]&&q[1]==='Centro sin dato')[6];return[a[0],cash(a[6]),cash(v),fmt(100*v/a[6],2)+' %']}))+fine('Quedan $3.442.461 de diferencia entre consolidado y detalle de 2024 en Otros deudores. Los saldos sin centro no se imputan a las siete sedes.'))+
-  note('Glosas históricas del CAIMI.','812 líneas, 540 facturas y $58.063.190. Recepción del 19/02/2024 al 26/03/2026. El CSV y el Excel coinciden en cinco campos. No es una tasa anual. El recaudo por pagador exige información de Tesorería.')
+  note('Glosas históricas del CAIMI.','812 líneas, 540 facturas y $58.063.190. Recepción del 19/02/2024 al 26/03/2026. El CSV y el Excel coinciden en cinco campos. No es una tasa anual. Tesorería aportó los recaudos por canal. Su asignación a cada pagador y factura requiere conciliación.')
  }
  if(k===2)return h+box('Resultados institucionales','ESE Carmen Emilia Ospina · Importes acumulados en COP',table(['Corte','Ingresos por servicios','Costo de servicios','Resultado bruto','Operacional','Del período'],DATA.balance.map(r=>[r[0],...r.slice(1,6).map(cash)]))+fine('La fuente de septiembre de 2026 incluye septiembre de 2025 como comparativo. El resultado de la ESE no identifica el resultado de una sede.'),exportBtn())+
  box('Cuentas por cobrar','Estado de situación financiera · Antes de deterioro',table(['Corte','Servicios de salud','Difícil recaudo','Cartera bruta','Deterioro'],DATA.balance.map(r=>[r[0],cash(r[6]),cash(r[7]),cash(r[9]),cash(r[8])]))+fine('Los consolidados de cartera a diciembre de 2024 y 2025 coinciden con las cuentas por cobrar de servicios de salud más difícil recaudo. No comparar como si el corte de septiembre de 2026 fuera octubre.'),exportBtn())
@@ -92,7 +92,7 @@ const opportunities=[
 function portfolio(){
  const j=ui.op,a=DATA.portfolio[j],q=opportunities[j];
  return top('Consulta externa y continuidad','Orden de verificación para el CAIMI · Sin aprobación de inversión')+jump('piloto','Portafolio asistencial 2027','Explorar el análisis de oferta complementaria y procedimientos.')+
- box('Opciones para evaluación','Consultas de primera vez y control · Enero a septiembre',table(['Servicio','CAIMI 2024','CAIMI 2025','CAIMI 2026','7 sedes 2026','Lectura'],DATA.portfolio.map(([title,c1,c2,v],i)=>[`<button class="btnlink" data-state="op" data-index="${i}">${title}${icon('chevron-right')}</button>`,...v.map(t=>fmt(t[6])),fmt(v[2][7]),tag(opportunities[i][0],i>1?'teal':'warn')]),1,j)+fine('Seleccione un servicio para consultar sus condiciones. Los valores de 1 a 9 se muestran agrupados. Un cero indica que no se localizaron filas con los códigos revisados. No prueba cierre ni demanda insatisfecha.'),exportBtn())+
+ box('Opciones para evaluación','Consultas de primera vez y control · Enero a septiembre',table(['Servicio','CAIMI 2024','CAIMI 2025','CAIMI 2026','7 sedes 2026','Lectura'],DATA.portfolio.map(([title,c1,c2,v],i)=>[`<button class="btnlink" data-state="op" aria-pressed="${i===j}" data-index="${i}">${title}${icon('chevron-right')}</button>`,...v.map(t=>fmt(t[6])),fmt(v[2][7]),tag(opportunities[i][0],i>1?'teal':'warn')]),1,j)+fine('Seleccione un servicio para consultar sus condiciones. Los valores de 1 a 9 se muestran agrupados. Un cero indica que no se localizaron filas con los códigos revisados. No prueba cierre ni demanda insatisfecha.'),exportBtn())+
  `<div class="pair">${box(a[0],'CUPS '+a[1]+' y '+a[2],'<p>'+q[1]+'</p><br>'+note('Por verificar.',q[2])+`<div class="actions"><a class="secondary" href="#oferta">Revisar capacidad ${icon('arrow-right')}</a></div>`)}${box('Distribución en la red','Consultas registradas · Enero a septiembre de 2026',table(['Sede','Filas AC'],sites.map((s,i)=>[s.name,fmt(a[3][2][i])]),1,6))}</div>`+
  box('Condiciones para avanzar','Prefactibilidad documental',item('01','Oferta y pagadores','Verificar REPS vigente, modalidad, tarifa o capitación y acceso real. El portafolio 2025 del Hospital Universitario de Neiva y el directorio de Colmédica muestran oferta local. Sus cupos y pagadores requieren validación.')+item('02','Recursos e interdependencias','Acreditar talento disponible, espacio, equipos, insumos, referencia, laboratorio, inversión y tiempo de puesta en marcha. El reporte de capacidad es un punto de partida.')+item('03','Decisión de la ESE','Priorizar solo con demanda incremental, capacidad demostrada y sostenibilidad económica documentada. Si cambia la sede de registro, recalcular la serie antes de valorar la alternativa.')+fine('La actividad 6 no incluye negociación con EPS, estudio primario ni certificación formal de habilitación. Consulte la evaluación documental y sus límites en el informe.'),link('entregables','Ver informe'))
 }
@@ -104,7 +104,7 @@ const docs=[
  ['Anexo técnico','anexo-tecnico.xlsx','18 hojas','Red de 14 sedes, servicios REPS, referentes y selección del portafolio 2027.'],
  ['Anexo financiero','anexo-financiero.xlsx','15 hojas','Estados, presupuesto, costos, conciliación y serie mensual y anual de Tesorería.'],
  ['Ventas y resultados','ventas-resultados.xlsx','8 hojas','Estado de resultados de la E.S.E., ventas y costos por servicio. Control de la diferencia de gestión de la sede CAIMI.'],
- ['Junta Directiva','junta.pdf','13 diapositivas','Decisiones, cifras y responsables para el 22 de diciembre. El PowerPoint incluye notas para exponer.','junta.pptx'],
+ ['Junta Directiva','junta.pdf','16 diapositivas','13 diapositivas para exponer y 3 de respaldo. El PowerPoint incluye notas para la Junta del 22 de diciembre.','junta.pptx'],
  ['Servicios para la Junta','servicios-junta.xlsx','7 hojas','Actividad de los códigos preseleccionados, red de alta complejidad y cálculo editable del punto de equilibrio.'],
  ['Costos y precios por evento','precios-evento.xlsx','6 hojas','Ficha por CUPS, canasta de ecografías y sensibilidad del precio de venta. El escenario es ilustrativo.'],
 ];
@@ -159,7 +159,7 @@ function ruta(){
  note('Límite del cronograma.','Estas fechas no sustituyen los acuerdos de supervisión. El horizonte de implementación no supone una prórroga del contrato.')
 }
 function entregables(){
- return top('Entregables de la consultoría','Versión 9.0 · 21 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
+ return top('Entregables de la consultoría','Versión 10.0 · 21 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
  `<div class="three">${docs.map(([name,file,info,description,alt],i)=>{
  const pdf=file.endsWith('pdf');
  return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF y Word':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):pdf?download(file.replace('.pdf','.docx'),'Word'):''}</div></section>`
@@ -178,7 +178,7 @@ const resource=(h,url)=>`<a href="${url}" target="_blank" rel="noopener noreferr
 const vbar=(items,limit)=>`<div class="vbars">${items.map(([k,n,txt],i)=>`<div><small>${k}</small><div><i style="width:${100*Math.min(n/limit,1)}%"></i></div><b>${txt}</b></div>`).join('')}</div>`;
 const stampV=(h,d)=>`<div class="vstamp"><strong>${h}</strong><p>${d}</p></div>`;
 const vhelp=(h,d,items)=>box(h,d,items.map(([h,t],i)=>item(String(i+1).padStart(2,'0'),h,t)).join(''));
-function v2downloads(){return box('Anexos de la versión 9','21 de diciembre de 2026 · Datos de apoyo y criterios de decisión',`<div class="pair">${stampV('Series de apoyo · 29 CSV','Incluye el P&G de ocho cortes, ventas y costos por servicio, facturación, comparativos por sede, CIE-10, Tesorería y oferta registrada.') }${stampV('Fichas de decisión · 23 hojas','Conciliación de diciembre de 2024, seguimiento contractual y análisis de alternativas.')}</div><div class="actions">${download('series-de-apoyo.zip','Series CSV')}${download('decisiones.xlsx','Decisiones en Excel')}${link('metodo','Fuentes y método')}</div>`)}
+function v2downloads(){return box('Anexos de la versión 10','21 de diciembre de 2026 · Datos de apoyo y criterios de decisión',`<div class="pair">${stampV('Series de apoyo · 29 CSV','Incluye el P&G de ocho cortes, ventas y costos por servicio, facturación, comparativos por sede, CIE-10, Tesorería y oferta registrada.') }${stampV('Fichas de decisión · 23 hojas','Conciliación de diciembre de 2024, seguimiento contractual y análisis de alternativas.')}</div><div class="actions">${download('series-de-apoyo.zip','Series CSV')}${download('decisiones.xlsx','Decisiones en Excel')}${link('metodo','Fuentes y método')}</div>`)}
 function solar(){
  const y=2026-vv.solyear,ar=energiaData.filter(a=>a.periodo.startsWith(String(y))),sum9=yr=>energiaData.filter(x=>x.periodo.startsWith(String(yr))&&+x.periodo.slice(-2)<=9).reduce((n,a)=>n+a.energia,0);
  const comps=[2026,2025,2024].map(sum9),mx=Math.max(...ar.map(x=>x.energia));
@@ -236,7 +236,7 @@ function piloto(){
  box('Líneas de atención','Seleccione una línea para revisar actividad, condiciones y decisión.',optV('program',programs.map(p=>p[0]))+
  `<div class="vdecision"><div>${tag(status,vv.program>3?'warn':'teal')}<h2>${name}</h2></div><p>${pay}</p></div>`+
  tagrow([[t1,v1,''],[t2,v2,''],[t3,v3,'']])+fine('Actividad de enero a septiembre de 2026, salvo las fuentes de capacidad y contratación indicadas. Las cifras cuentan filas. Los diagnósticos orientan la revisión y no cuantifican casos operables.'))+
- `<div class="pair">${box('Evidencia y alcance','Ficha de decisión',stampV('Lo observado',evidence)+stampV('Condiciones por comprobar',needs)+`<div class="actions">${link('ficha','Ver CIE-10 y CUPS')}${link('costos','Consultar costos registrados')}</div>`)}
+ `<div class="pair">${box('Evidencia y alcance','Ficha de decisión',stampV('Lo observado',evidence)+stampV('Condiciones por comprobar',needs)+`<div class="actions">${link('ficha','CIE-10 y CUPS del CAIMI','caimi')}${link('costos','Costos del CAIMI','caimi')}</div>`)}
  ${box('Condiciones para avanzar','Requieren comprobación institucional','<ol>'+actions.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="actions">'+link('ruta','Abrir hoja de ruta')+'</div>')}</div>`+
  box('Complejidad y servicio efectivamente prestado','Cortes documentales y alcance de cada registro',table(['Fuente','Dónde y cuándo','Lectura admisible'],[
  ['REPS · Servicios (6)','CAIMI · 17 dic 2026','15 servicios. Ginecobstetricia 320, Pediatría 342 e Imágenes no ionizantes 745 figuran en mediana. Parto 1101 figura en baja.'],
@@ -427,7 +427,7 @@ function zstats(keys){
  }).join('')}</div>`
 }
 const sync3=()=>{if(sel3!==care4)return;ui.site=sel3.s>=3&&sel3.s<=9?sel3.s-3:7;ui.interval=({3:0,0:0,1:2,2:1})[sel3.w];window.ripsPeriodo(name3(),sel3.y,sel3.w)};
-document.addEventListener('click',e=>{if(e.target.closest('a[href="#ficha"]')&&['red','resumen','rips'].includes(ui.page))sync3()});
+
 window.sincronizarV3=(s,y,w)=>{sel3.s=s==='Todos los códigos'?0:F.areas.indexOf(s);sel3.y=y;sel3.w=w;sel3.month=0;sel3.hidden.clear();ui.site=sel3.s>=3&&sel3.s<=9?sel3.s-3:7};
 function chart3(){
  const k=sel3.k,y=sel3.y,cmp=sel3.cmp&&y!==3;
@@ -470,7 +470,8 @@ function zdraw(){
 }
 function zrank(){
  const k=sel3.k,g=sel3.s===2||sel3.s>=3&&sel3.s<=9?2:1,ids=list(3,g===2?9:16);
- const a=ids.map(j=>[j,measure3(k,j).value]).sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+ const rankVal=v=>Number.isFinite(v)?v:v==='<10'?1:-1;
+ const a=ids.map(j=>[j,measure3(k,j).value]).sort((a,b)=>rankVal(b[1])-rankVal(a[1]));
  const max=Math.max(1,...a.map(v=>v[1]).filter(Number.isFinite));
  return box(classes3[k].split(' · ')[0]+' por sede',name3(g)+' · '+measure3(k,g).cover+(measure3(k,g).flagged?' · Parcial':''),
  `<div class="rank zrank">${a.map(([j,v])=>`<button class="bar ${j===sel3.s||sel3.s<3&&j===9?'selected':''}" data-zsite="${j}" aria-label="${name3(j)+' · '+pretty3(k,v)}"><span>${name3(j)}</span><span class="rail"><i style="width:${Number.isFinite(v)?Math.max(0,v*100/max):0}%"></i></span><b>${pretty3(k,v,true)}</b></button>`).join('')}</div><div class="bottomline"><span>${pretty3(k,measure3(k,g).value,true)} · ${name3(g).toLowerCase()}</span>${k<4?link('red','Comparar sedes'):''}</div>`,'','rankbox')
@@ -489,7 +490,7 @@ function coverage4(){
  const lines=years.map(i=>{
  const ticks=dates3(i).filter(p=>p!=='202610');
  return `<div class="yr4"><strong>${yy3(i)}</strong><div>${months.map((m,j)=>{
- const active=ticks[j],v=active?pos3(active,k):null;
+ const active=ticks.find(p=>+p.slice(-2)===j+1),v=active?pos3(active,k):null;
  const present=active&&v!=null&&v!=='ND';
  return `<span role="img" class="${!active?'out4':present?'ok4':'gap4'}" title="${m+' '+yy3(i)+' · '+(!active?'Fuera del período':present?pretty3(k,v):'Sin soporte')}" aria-label="${m+' '+yy3(i)+' · '+(!active?'Fuera del período':present?'Disponible':'Sin soporte')}">${m}</span>`
  }).join('')}</div></div>`
@@ -633,10 +634,10 @@ function mix5(){
  return box('Composición del costo',options3[sel3.s]+' · '+rangeLabel4(),'<div class="mix5">'+bars+'</div>'+fine('Seleccione un componente para ver su evolución. M indica millones de pesos.'))
 }
 function executiveCosts(){
- const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=1.5#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
+ const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=1.6#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
  return heads3('Costos hospitalarios','Registro por sede y componente · Antes del reparto secundario')+
  zstats([12,7,8,9])+window.ResultadosESE.resumen()+
- `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.5#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
+ `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.6#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
  `<div class="split">${ztrend()}${mix5()}</div>`+
  box('Comparativo de costos',options3[sel3.s]+' · '+win3[sel3.w]+' · COP',
  table(['Componente','2024','2025','2026','Acumulado'],[7,8,9,10,11,12].map(k=>[k===12?'Total':classes3[k],...[2,1,0,3].map(y=>pretty3(k,measure3(k,sel3.s,y).value))]),1,5)+
@@ -695,7 +696,7 @@ function tesoreria(){
  const {meses:m,campos:h,estados:states}=ct.t, year=2026-ui.ty;
  const rows=m.filter(r=>(ui.ty===3||r[0].startsWith(String(year)))&&(!ui.tm||+r[0].slice(-2)===ui.tm));
  const amt=i=>ctSum(rows,i), period=cYears[ui.ty]+' · '+ctMonths[ui.tm];
- const range=ctParam([optCT('ty','Vigencia de recaudo',cYears),ui.tt===3?'':ui.tt===3?'':optCT('tm','Mes de recaudo',ctMonths)]);
+ const range=ctParam([optCT('ty','Vigencia de recaudo',cYears),ui.tt===3?'':optCT('tm','Mes de recaudo',ctMonths)]);
  const start=top('Recaudo de Tesorería','Fecha del documento · Bancos al 16 y cajas al 17 de diciembre de 2026',range)+
  tabs('tt',['Total confirmado','Bancos','Cajas por punto','Conciliación']);
  if(ui.tt===3){
@@ -741,7 +742,7 @@ function comercial(){
  item('03','Resolver inconsistencias antes de ofertar','16 códigos remiten a cuatro servicios ausentes en este corte de la sede. Otras siete radiografías están clasificadas bajo el código 745. La atención del parto figura en baja. No aparece grupo quirúrgico ni alta complejidad.'),link('piloto','Ver piloto'))+
  box('De la propuesta a la preselección','Solo evento en CAIMI · Códigos que superan cada filtro',ctBars([['Evento',105],['Precio > costo',90],['Cruce sin alerta 745',85],['Mediana',48]],n=>fmt(n))+fine('Se exige costo positivo y precio sugerido superior al costo de referencia. El filtro de servicio cruza el REPS y excluye radiografías bajo 745. Son códigos candidatos, sin estimar margen realizado, demanda capturable ni tarifa pactada.'))+
  box('Propuesta en las 14 sedes','2.166 filas · 2.154 pares únicos de sede y CUPS',table(['Sede','Filas','CUPS únicos','Solo evento','Mixta'],ct.sedes,1,ct.sedes.findIndex(r=>r[0]==='CAIMI'))+fine('Se agruparon 12 repeticiones por nombre de sede y CUPS. Validar la numeración de Las Granjas y 11 diferencias de cobertura frente al panorama.'),exportBtn())+
- box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.5#cobertura">Abrir BI de costos</a>')
+ box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.6#cobertura">Abrir BI de costos</a>')
 }
 document.addEventListener('input',e=>{
  if(e.target.id!=='ctq')return;
@@ -759,17 +760,19 @@ const contextual={muestra:'facturacion',conciliar:'facturacion',metodo:'fuentes'
 const renderNav=()=>$('#nav').innerHTML=nav.filter(([,id])=>!contextual[id]||contextual[id]===(contextual[ui.page]||ui.page)).map(([g,id,ic,title])=>(g?`<div class="navlabel">${g}</div>`:'')+`<a class="navitem${contextual[id]?' child5':''}" href="#${id}" ${id===ui.page?'aria-current="page"':''}>${icon(ic)}${title}</a>`).join('');
 function render(){
  tabno=0;
- $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>21 dic 2026   /   Tablero gerencial V9.0</span></footer>`;
+ $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>21 dic 2026   /   Tablero gerencial V10.0</span></footer>`;
  if(ui.page==='junta')window.JuntaESE.bind($('#view'),i=>{vv.program=i});if(ui.page==='resultados')window.ResultadosESE.bind($('#view'));if(ui.page==='ficha')window.activarFichaRips?.();if($('#chart'))draw()
 }
 function toggle(flag){document.body.classList.toggle('open',flag);$('#menu').setAttribute('aria-expanded',String(flag));$('#veil').hidden=!flag;$('#menu').setAttribute('aria-label',flag?'Cerrar menú':'Abrir menú')}
 function route(){
- const requested=location.hash.slice(1);
+ const requested=location.hash.slice(1),previousPage=document.querySelector('#view').dataset.page;
+ if($('#modal').open)$('#modal').close();
  const previous={valor:'piloto',simulador:'costos'};
  ui.page=Object.hasOwn(pages,requested)?requested:Object.hasOwn(previous,requested)?previous[requested]:'resumen';
  if(requested&&requested!==ui.page)history.replaceState(null,'','#'+ui.page);
  if(ui.page==='finanzas'&&sel3===costs4)ui.fin=0;
  selectDomain4(ui.page);
+ if(ui.page==='ficha'&&['resumen','rips','red','oferta'].includes(previousPage))sync3();
  document.title=nav.find(x=>x[1]===ui.page)[3]+' | CAIMI · Fase II';toggle(false);renderNav();render();if(innerWidth>1115){const side=$('#sidebar'),cur=$('#nav a[aria-current]');if(cur.offsetTop<side.scrollTop||cur.offsetTop+cur.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=cur.offsetTop-side.clientHeight/2;}window.scrollTo(0,0);$('#principal').focus({preventScroll:true})
 }
 function show(title,body,wide=false){$('#dtitle').textContent=title;$('#modal').classList.toggle('wide',wide);$('#bodymodal').innerHTML=body;$('#modal').showModal()}
@@ -804,6 +807,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
  const ds=t.dataset;
+ if(ds.linkTo==='reps'){ui.ct=1;ui.cr=0}
+ if(ds.linkTo==='caimi'){
+  const part=t.hash==='#costos'?costs4:care4;
+  Object.assign(part,{s:9,y:0,w:0,month:0,k:part===costs4?12:0,cmp:false});part.hidden.clear();
+  if(part===care4)sync3()
+ }
  if(t.id==='menu')toggle(!document.body.classList.contains('open'));
  if(t.id==='veil'||t.closest('#nav'))toggle(false);
  if(t.id==='skip'){e.preventDefault();$('#principal').focus()}
