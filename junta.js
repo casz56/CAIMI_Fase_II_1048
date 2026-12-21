@@ -9,7 +9,7 @@ const set=[
 ];
 let selected=0;
 const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`;
-const file=(f,t)=>`<a href="${f}${location.protocol.startsWith('http')?'?v=10':''}" download${f.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${t} ${f.endsWith('.pdf')&&location.protocol==='file:'?'↗':'↓'}</a>`;
+const file=(f,t)=>`<a href="${f}${location.protocol.startsWith('http')?(f==='entregables.zip'?'?v=10-r2':'?v=10'):''}" download${f.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${t} ${f.endsWith('.pdf')&&location.protocol==='file:'?'↗':'↓'}</a>`;
 function main(){
  const m=set[selected];
  return `<div class="jd-cols"><section class="jd-sheet"><div class="jd-line"><b>${m.group}</b><span>${m.status}</span></div><h2>${m.title}</h2><p>${m.body}</p><div class="jd-action"><b>${m.owner}</b><p>${m.task}</p></div><p><strong>Indicador de seguimiento</strong> · ${m.track}</p><div class="jd-links">${selected===3?'':'<button type="button" class="ev-go" data-j-offer>Ver precios por código ↑</button>'}<a href="#piloto" data-j-program="${m.program}">Ficha de decisión →</a>${selected===3?'<a href="#comercial" data-link-to="reps">Consultar REPS →</a>':ext(costs,'Costear servicio')}</div></section>

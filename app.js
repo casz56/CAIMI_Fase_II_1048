@@ -36,7 +36,7 @@ const fine=t=>`<p class="fine">${t}</p>`,tag=(t,color='')=>`<span class="tag ${c
 const mini=arr=>`<div class="minis">${arr.map(([t,v])=>`<div class="mini"><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const item=(id,title,copy,extra='')=>`<div class="item"><span class="counter">${id}</span><div><h3>${title}</h3><p>${copy}</p></div>${extra}</div>`;
 const tabs=(k,a)=>`<div class="tabs">${a.map((n,i)=>`<button data-state="${k}" data-index="${i}" aria-pressed="${ui[k]===i}" class="${ui[k]===i?'active':''}">${n}</button>`).join('')}</div>`;
-const asset4=f=>/^https?:$/.test(location.protocol)?f+'?v=10':f;
+const asset4=f=>/^https?:$/.test(location.protocol)?f+(f==='entregables.zip'?'?v=10-r2':'?v=10'):f;
 const download=(file,title='Descargar',cls='secondary')=>`<a class="${cls}" href="${asset4(file)}" download${file.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${icon(file.endsWith('.pdf')&&location.protocol==='file:'?'external-link':'download')}${title}</a>`;
 let tabno=0;
 function table(head,rows,numeric=1,accent=-1,title='Tabla de datos'){
@@ -162,7 +162,7 @@ function entregables(){
  return top('Entregables de la consultoría','Versión 10.0 · 21 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
  `<div class="three">${docs.map(([name,file,info,description,alt],i)=>{
  const pdf=file.endsWith('pdf');
- return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF y Word':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):pdf?download(file.replace('.pdf','.docx'),'Word'):''}</div></section>`
+ return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):''}</div></section>`
  }).join('')}</div>`+
  note('Alcance de los entregables.','Cada serie indica su corte. Los escenarios financieros son ilustrativos. La matriz distingue la evidencia disponible de la validación y del recibo institucional.')+
  v2downloads()+box('Lectura y trazabilidad','Actividad contractual 9','<p>El informe explica los hallazgos. La presentación resume las decisiones. La matriz relaciona actividades y evidencia, y la hoja de ruta organiza los pasos de validación.</p>',link('contrato','Consultar actividades'))
