@@ -110,7 +110,7 @@ function revisions(){
  proof()+actions('bi',[['Acumulado','Consultar flujos acumulados']])
 }
 function render(){
- return css+'<div class="vf" data-vfview="bi"><header class="heading"><div><div class="eyebrow">Contrato 1048 · Actividad 5</div><h1>Inteligencia financiera</h1><p>Estados de la ESE, ejecución presupuestal y saldos de cartera.</p></div><div class="actions"><a href="#tesoreria" class="secondary">Tesorería</a><a href="#finanzas" class="secondary">Series financieras</a><a href="#costos" class="secondary">Costos →</a></div></header>'+
+ return css+'<div class="vf" data-vfview="bi"><header class="heading"><div><div class="eyebrow">Contrato 1048 · Actividad 5</div><h1>Inteligencia financiera</h1><p>Estados de la ESE, ejecución presupuestal y saldos de cartera.</p></div><div class="actions"><a href="#resultados" class="secondary">Ventas y P&amp;G</a><a href="#tesoreria" class="secondary">Tesorería</a><a href="#finanzas" class="secondary">Series financieras</a><a href="#costos" class="secondary">Costos →</a></div></header>'+
  tabs('bi',['PyG','Balance','Presupuesto','Cartera','Acumulado','Verificación'])+(S.bi==='Acumulado'?fullWindow():S.bi==='Verificación'?revisions():S.bi==='Presupuesto'?budget():S.bi==='Cartera'?cartera():states())+'</div>'
 }
 window.irFinanzas=t=>{if(t)S.bi=t};
