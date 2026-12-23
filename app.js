@@ -10,7 +10,7 @@ const pct=(v,b)=>v==null||!b?'ND':(v>b?'+':'')+fmt(100*(v/b-1),1)+' %';
 const label=(v,b)=>!b||v==null?'<span>Sin base comparable</span>':`<b class="${v>=b?'up':'down'}">${icon(v>=b?'trending-up':'trending-down')} ${pct(v,b)}</b><span>vs. 2025</span>`;
 const nav=[
  ['Junta Directiva','junta','presentation','Decisiones 2027'],
- ['Red asistencial','resumen','layout-dashboard','Resumen ejecutivo'],['','red','hospital','Red de atención'],['','ficha','scan-heart','Ficha RIPS y CIE-10'],['','rips','activity','Demanda y series'],['','oferta','heart-pulse','Oferta y capacidad'],
+ ['Red asistencial','resumen','layout-dashboard','Resumen ejecutivo'],['','red','hospital','Red de atención'],['','ficha','scan-heart','Ficha RIPS y CIE-10'],['','rips','activity','Demanda y series'],['','institucional','layers','Portafolio 2026'],['','oferta','heart-pulse','Oferta y capacidad'],
  ['Gestión económica','bi','chart-no-axes-combined','BI financiero'],['','tesoreria','wallet','Recaudo de Tesorería'],['','finanzas','wallet','Series financieras'],['','costos','coins','Costos hospitalarios'],['','resultados','chart-no-axes-combined','Ventas y P&G'],['','energia','sun','Energía · El Caguán'],
  ['Facturación','facturacion','receipt-text','Facturas y controles'],['','conciliar','file-spreadsheet','Conciliar Excel'],['','muestra','list-filter','Muestra por CUPS'],
  ['Servicios 2027','piloto','stethoscope','Alternativas CAIMI'],['','comercial','file-spreadsheet','Oferta y negociación'],['','portafolio','layers','Consultas externas'],['','nota','clipboard-list','Acuerdos con EPS'],['','ruta','route','Hoja de ruta'],
@@ -36,7 +36,7 @@ const fine=t=>`<p class="fine">${t}</p>`,tag=(t,color='')=>`<span class="tag ${c
 const mini=arr=>`<div class="minis">${arr.map(([t,v])=>`<div class="mini"><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const item=(id,title,copy,extra='')=>`<div class="item"><span class="counter">${id}</span><div><h3>${title}</h3><p>${copy}</p></div>${extra}</div>`;
 const tabs=(k,a)=>`<div class="tabs">${a.map((n,i)=>`<button data-state="${k}" data-index="${i}" aria-pressed="${ui[k]===i}" class="${ui[k]===i?'active':''}">${n}</button>`).join('')}</div>`;
-const asset4=f=>/^https?:$/.test(location.protocol)?f+(f==='entregables.zip'?'?v=11':'?v=11'):f;
+const asset4=f=>/^https?:$/.test(location.protocol)?f+(f==='entregables.zip'?'?v=12':'?v=12'):f;
 const download=(file,title='Descargar',cls='secondary')=>`<a class="${cls}" href="${asset4(file)}" download${file.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${icon(file.endsWith('.pdf')&&location.protocol==='file:'?'external-link':'download')}${title}</a>`;
 let tabno=0;
 function table(head,rows,numeric=1,accent=-1,title='Tabla de datos'){
@@ -56,8 +56,9 @@ function oferta(){
  const group=ui.offer,j=ui.site===all?6:ui.site,s=sites[j],c=s.capacity;
  const single=choose('unit','Sede de la ficha',names.slice(0,7),j,'map-pin');
  let html=top('Oferta y capacidad','Servicios declarados, recursos y calidad de la atención',group<3?single:choose('cal','Año de los indicadores',[2026,2025,2024],2026-ui.cal,'calendar-days'))+tabs('offer',['Habilitación','Talento y equipos','Contratación','Calidad institucional']);
+ html+=jump('institucional','Portafolio institucional 2026','Ver horarios, revisar los cortes REPS y consultar los 186 estudios por CUPS.');
  if((group===0||group===2)&&j===6)html+=jump('comercial','Corte de la sede 34 · 17 dic 2026','15 servicios registrados y 309 CUPS propuestos. Consultar el cruce con REPS y los pagadores.');
- if(group===0)return html+box('Capacidad de '+s.name,'Registro de capacidad · 14 de diciembre de 2026',mini(['Consulta externa','Consultorios de urgencias','Camillas de observación','Camas','Salas de parto','Salas de procedimientos'].map((t,i)=>[i?t:'Consultorios externos',c[i+1]||'—']))+fine('El guion indica que no se ubicó registro para esa categoría. La capacidad física no acredita disponibilidad horaria ni una agenda abierta.'))+
+ if(group===0)return html+box('Capacidad de '+s.name,'Registro de capacidad · 14 de diciembre de 2026',mini(['Consulta externa','Consultorios de urgencias','Camillas de observación',s.name==='CAIMI'?'Camas para parto':'Camas','Salas de parto','Salas de procedimientos'].map((t,i)=>[i?t:'Consultorios externos',c[i+1]||'—']))+fine('El guion indica que no se ubicó registro para esa categoría. La capacidad física no acredita disponibilidad horaria ni una agenda abierta.'))+
  box('Servicios declarados · '+s.name,'Autoevaluación del 23 de julio de 2026 · '+s.services.length+' servicios',table(['Servicio','Código','Sede REPS'],s.services.map(([k,n])=>[esc(n),k,s.code])),exportBtn())+
  note('Corte posterior.','El REPS aportado al 17 de diciembre conserva los 12 servicios del CAIMI de julio e incluye Psicología y hospitalizaciones de adultos y pediátrica. Confirmar operación y horarios.');
  if(group===1)return html+box('Planta de '+s.name,'Relación anual de Talento Humano · Hoja 2026',mini([['Filas de planta de la sede',c[7]],['Filas de planta institucionales',146],['Registros sin sede',1]])+fine('Cada fila representa una vinculación registrada. Faltan horas efectivas, contratistas y confirmación de la relación nominal de 2025. El barrio de 2024 no demuestra asignación a una sede.'))+
@@ -97,9 +98,11 @@ function portfolio(){
  box('Condiciones para avanzar','Prefactibilidad documental',item('01','Oferta y pagadores','Verificar REPS vigente, modalidad, tarifa o capitación y acceso real. El portafolio 2025 del Hospital Universitario de Neiva y el directorio de Colmédica muestran oferta local. Sus cupos y pagadores requieren validación.')+item('02','Recursos e interdependencias','Acreditar talento disponible, espacio, equipos, insumos, referencia, laboratorio, inversión y tiempo de puesta en marcha. El reporte de capacidad es un punto de partida.')+item('03','Decisión de la ESE','Priorizar solo con demanda incremental, capacidad demostrada y sostenibilidad económica documentada. Si cambia la sede de registro, recalcular la serie antes de valorar la alternativa.')+fine('La actividad 6 no incluye negociación con EPS, estudio primario ni certificación formal de habilitación. Consulte la evaluación documental y sus límites en el informe.'),link('entregables','Ver informe'))
 }
 const docs=[
+ ['Portafolio institucional 2026','oferta-2026.pdf','8 páginas','Qué cambia en la propuesta, cómo se presta la atención en la red y qué debe confirmar cada área.'],
+ ['Estudios, horarios y controles','oferta-2026.xlsx','9 hojas','Cruce de 186 estudios con Comercial y RIPS, 14 sedes, horarios, referencias normativas y solicitudes por área.'],
  ['Portafolio y ficha técnica','portafolio.pdf','14 páginas','Prioridades para 2027, habilitación, costos de las rutas y condiciones de negociación con las EPS.'],
  ['Perfil de las 14 sedes','perfil-red.pdf','13 páginas','Curso de vida, sexo registrado, diagnósticos, recurrencia y trazadores de mayor complejidad.'],
- ['Modelo actuarial','ficha-actuarial.xlsx','6 hojas','Frecuencias, controles, cupos, costos y sensibilidad de una cohorte de primeras consultas.'],
+ ['Modelo actuarial','ficha-actuarial.xlsx','7 hojas','Frecuencias, controles, cupos, costos y sensibilidad de una cohorte de primeras consultas.'],
  ['Informe consolidado','informe.pdf','59 páginas','Red de atención, oportunidades, Tesorería y costos. Cruce de los 48 códigos, P&G y propuesta por servicio en las páginas originales 50 a 54.'],
  ['Presentación técnica','presentacion.pdf','46 diapositivas','Síntesis para la socialización institucional y decisiones de supervisión.','presentacion.pptx'],
  ['Matriz de trazabilidad','trazabilidad.xlsx','7 hojas','Objeto, actividades, soportes y solicitudes pendientes por área.'],
@@ -114,7 +117,7 @@ const docs=[
 const activities=[
  ['Alistamiento y alcance','Validar unidades funcionales, responsables, cronograma, fuentes y matriz con supervisión.','Siete sedes propuestas. Falta confirmar la selección y los soportes de inicio.','fuentes',2],
  ['Auditoría de fuentes','Depurar y documentar períodos, calidad, completitud, consistencia y trazabilidad de las fuentes suministradas.','93 archivos iniciales más 10 anexos de G14 y un libro de Tesorería. No se reconstruyeron bases inexistentes. Hay tres MDB excluidos.','fuentes',2],
- ['Caracterización de la red','Comparar dimensiones asistenciales, epidemiológicas, operativas, financieras, territoriales y de capacidad instalada.','Siete fichas con cortes homogéneos. Faltan turnos efectivos y confirmar la zona del CAIMI.','red',4],
+ ['Caracterización de la red','Comparar dimensiones asistenciales, epidemiológicas, operativas, financieras, territoriales y de capacidad instalada.','Siete fichas con cortes homogéneos. CAIMI pertenece a la zona Norte. Faltan turnos efectivos y tres itinerarios rurales.','red',4],
  ['Demanda y resolutividad','Revisar RIPS, CIE-10, condiciones y episodios, recurrencia, estacionalidad, demanda, remisiones y brechas de respuesta.','Perfiles por sede y episodios estadísticos. Agenda y remisiones de urgencias parciales. Faltan pendientes depurados.','ficha',0],
  ['Análisis económico y financiero','Integrar producción, facturación, glosas, costos directos e indirectos y costeo por absorción. Estimar costos unitarios y resultado cuando exista trazabilidad.','Recaudos conciliados en Tesorería. Faltan aplicación de giros, reparto secundario y capitación. No se declara margen final por sede.','bi',5],
  ['Mercado y habilitación','Contrastar pagadores, competencia, REPS, espacios, talento, equipos, interdependencias, inversión de referencia y tiempos.','REPS de cinco prestadores y 309 CUPS propuestos para el CAIMI. Se requieren verificación operativa y cotizaciones para cada alternativa.','comercial',0],
@@ -142,8 +145,8 @@ const areas=[
 ];
 function fuentes(){
 
- return top('Áreas y fuentes','Inventario inicial y anexos recibidos al 21 de diciembre de 2026',download('trazabilidad.xlsx','Control actualizado'))+
- box('Diez áreas con archivos disponibles','93 archivos iniciales y 11 adicionales. El alcance de cada fuente determina su uso.',table(['Área','Archivos','Cobertura y control','Explorar'],areas.map(([t,n,c,r],i)=>[t,n,c,`<button data-area="${i}" class="btnlink">Abrir ${icon('arrow-right')}</button>`]),4))+
+ return top('Áreas y fuentes','Fuentes recibidas y contraste institucional al 22 de diciembre de 2026',download('trazabilidad.xlsx','Control actualizado'))+
+ jump('institucional','Subgerencia Técnico-Científica · 22 dic 2026','Portafolio institucional aprobado el 23 de noviembre. Lista de estudios, horarios y 11 solicitudes de verificación.')+box('Inventario previo · diez áreas','93 archivos iniciales y 11 adicionales. El alcance de cada fuente determina su uso.',table(['Área','Archivos','Cobertura y control','Explorar'],areas.map(([t,n,c,r],i)=>[t,n,c,`<button data-area="${i}" class="btnlink">Abrir ${icon('arrow-right')}</button>`]),4))+
  note('Tratamiento de información.','El aplicativo publica agregados. Se excluyen historias y datos individuales, listados nominales, correos, archivos fuente, soportes de pago y firmas. La disponibilidad de un archivo no acredita suficiencia ni aprobación.')+
  box('Actualización del 21 de diciembre','Solicitudes vigentes · Actividades 3, 5, 6 y 7',item('01','Calidad y Servicios de Salud','El corte de REPS confirma 15 servicios en sede. Pendientes la operación y las inconsistencias de codificación.')+item('07','Comercial y Mercadeo','Se recibieron condiciones propuestas y comunicaciones. Solicitar el anexo aceptado y los volúmenes aplicables al CAIMI.')+item('12','Tesorería y Cartera','Los 36 meses se conciliaron por canal. Faltan la aplicación por documento y el soporte de los ajustes retroactivos.'))+
  box('Antecedentes asistenciales','Antecedentes del CAIMI incorporados al informe consolidado · Subtécnica',item('15','Servicios de Salud y Ambulatorios','Se recuperaron 5.290 citas del primer semestre de 2026. Faltan turnos, horas pagadas y efectivas, agenda completa por servicio y cobertura del resto de la red.')+item('16','Referencia y Contrarreferencia','Se recuperaron 1.495 gestiones de Urgencias entre julio de 2025 y junio de 2026. Faltan desenlaces, pendientes depurados y demanda ambulatoria por servicio y destino.')+fine('Estos dos estados actualizan la matriz de base del 18 de diciembre. Ver el informe, pp. 16–18, y las fichas de decisión.')+'<div class="actions">'+link('metodo','Ver los agregados')+download('decisiones.xlsx','Decisiones en Excel')+'</div>')+
@@ -162,7 +165,7 @@ function ruta(){
  note('Límite del cronograma.','Estas fechas no sustituyen los acuerdos de supervisión. El horizonte de implementación no supone una prórroga del contrato.')
 }
 function entregables(){
- return top('Entregables de la consultoría','Versión 11.0 · 21 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
+ return top('Entregables de la consultoría','Versión 12.0 · 22 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
  `<div class="three">${docs.map(([name,file,info,description,alt],i)=>{
  const pdf=file.endsWith('pdf');
  return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):''}</div></section>`
@@ -203,7 +206,7 @@ const programs=[
  'Cruzar agendas, horas por especialista, pacientes en espera, remisiones y habilitación vigente. Separar ecografías y otras prestaciones de la consulta. Comprobar la cobertura del acuerdo materno-perinatal.',
  'Preparar una ficha por CUPS y por EPS. Cotizar por separado primera vez y control cuando corresponda. Descontar la cobertura ya contratada y medir el costo adicional de abrir cupos.'],
  ['Ecografías','Evaluar ampliación','176 estudios','Abdomen total · 881302','169 estudios','Vías urinarias · 881332','4 pagadores','Por descripción · Panorama comercial',
- 'Los estudios suman 345 de 611 procedimientos del grupo preseleccionado (56,5 %). Queda por medir la demanda pendiente. El panorama comercial de diciembre de 2026 relaciona cada descripción con cuatro pagadores por evento. El archivo no acredita tarifas ni cobertura vigente.',
+ 'Los estudios suman 345 de 611 procedimientos del grupo preseleccionado (56,5 %). Los 345 se codificaron en hospitalización o urgencias. Verificar el ámbito en Índigo y medir la demanda externa pendiente. El panorama comercial de diciembre de 2026 relaciona cada descripción con cuatro pagadores por evento. El archivo no acredita tarifas ni cobertura vigente.',
  'El ítem 188 del inventario biomédico señaló una actualización de software pendiente. Verificar su cierre, transductores, profesional, agenda y horas libres sin desplazar la atención materna.',
  'Verificar la posibilidad de ampliar la agenda. Confirmar cada CUPS, acuerdo y exclusión antes de considerar actividad adicional.'],
  ['Procedimientos menores','Delimitar la canasta','878 suturas','AP 865101 / 865102','73 drenajes','AP 861101','86 onicectomías','AP 862701',
@@ -539,11 +542,11 @@ const externalOffices=(row,i)=>sites[i]?.capacity[1]??ruralCapacity[row.reps]?.[
 function zred(){
  const j=sel3.s<3?9:sel3.s,t=F.mapa[j-3],s=sites[j-3],p=profile3(sel3.y,j);
  return heads3('Red de atención','Seleccione una sede para consultar su ficha')+
- box('Actividad asistencial por sede',vyears[sel3.y]+' · '+win3[sel3.w]+' · RIPS',
+ jump('institucional','Horarios y rutas por sede','Consultar las tres zonas y los puntos satélite del portafolio institucional.')+box('Actividad asistencial por sede',vyears[sel3.y]+' · '+win3[sel3.w]+' · RIPS',
  table(['Ámbito','Consultas','Procedimientos','Hospitalización','Urgencias','Documentos AC','Episodios AC'],F.areas.map((t,i)=>{const r=profile3(sel3.y,i);return [`<button class="btnlink" data-zsite="${i}">${options3[i]}</button>`,...zrow(sel3.y,i),q3(r[1]),q3(r[6])]}),1,sel3.s)+fine('Las tres primeras filas son grupos superpuestos. Un documento puede figurar en varias sedes. Los perfiles del grupo se calculan sobre el conjunto. * Cobertura parcial. ND indica reserva o falta de datos.')+careLimits4(),exportBtn())+
  box('Ficha de '+t.sede,'REPS '+t.reps+' · Centro de atención '+t.centro,mini([['Consultas AC',q3(p[0])],['Documentos AC',q3(p[1])],['Episodios',q3(p[6])],...(s?[['Servicios declarados en julio',s.capacity[0]],['Consultorios externos',s.capacity[1]],['Registros de planta',s.capacity[7]]]:[['Servicios declarados en julio',ruralCapacity[t.reps]?.[0]??'ND'],['Consultorios externos',externalOffices(t,j-3)]])])+
  `<div class="actions"><button class="btnlink" data-zopen="ficha" data-zid="${j}">Ver ficha RIPS</button>${s?`<button class="btnlink" data-go="oferta" data-id="${j-3}">Servicios y capacidad</button>`:''}</div>`,tag(sel3.s<3?'Ficha destacada':'Sede seleccionada','teal'))+
- box('Identificación de unidades','Códigos por sistema · Capacidad declarada al 14 dic 2026',table(['Sede','Zona propuesta','REPS','Centro','Consultorios externos','Urgencias'],F.mapa.map((r,i)=>[r.sede,sites[i]?.zone||'Rural',r.reps,r.centro,externalOffices(r,i),sites[i]?.capacity[2]??'ND']),2,j-3)+fine('Se identificaron 81 consultorios externos en 11 sedes. ND indica falta de soporte para esa categoría. La selección de las siete sedes y la zona del CAIMI requieren confirmación de Supervisión.'),exportBtn())
+ box('Identificación de unidades','Códigos por sistema · Capacidad declarada al 14 dic 2026',table(['Sede','Zona operativa','REPS','Centro','Consultorios externos','Urgencias'],F.mapa.map((r,i)=>[r.sede,window.InstData.sites.find(t=>String(t.reps)===String(r.reps))?.zona||sites[i]?.zone||'ND',r.reps,r.centro,externalOffices(r,i),sites[i]?.capacity[2]??'ND']),2,j-3)+fine('Se identificaron 81 consultorios externos en 11 sedes. ND indica falta de soporte para esa categoría. El portafolio institucional ubica el CAIMI en la zona Norte. Supervisión debe confirmar la selección de las siete sedes.'),exportBtn())
 }
 const recon3=(a,b,c)=>table(['Concepto','Total','CEO · facturas','ESE · controles'],[['Líneas','filas',fmt],['W · Suma de líneas','wBruto',cash],['Menos W repetido','wRepetido',cash],['W · Una vez por B','wUnico',cash],['Documentos distintos','documentos',fmt],['Detalle AF','afBruto',cash],...(a.excesoAF==null?[]:[['Posible exceso AF','excesoAF',cash],['AF ajustado','afAjustado',cash],['Diferencia AF ajustado − W único','delta',cash],['Documentos con diferencia','diferencias',fmt]])].map(([h,k,fn])=>[h,...[a,b,c].map(r=>fn(r[k]))]),1,3);
 function bridge3(a,b,c){
@@ -637,10 +640,10 @@ function mix5(){
  return box('Composición del costo',options3[sel3.s]+' · '+rangeLabel4(),'<div class="mix5">'+bars+'</div>'+fine('Seleccione un componente para ver su evolución. M indica millones de pesos.'))
 }
 function executiveCosts(){
- const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=1.7#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
+ const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=1.8#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
  return heads3('Costos hospitalarios','Registro por sede y componente · Antes del reparto secundario')+
  zstats([12,7,8,9])+window.ResultadosESE.resumen()+
- `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.7#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
+ `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.8#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
  `<div class="split">${ztrend()}${mix5()}</div>`+
  box('Comparativo de costos',options3[sel3.s]+' · '+win3[sel3.w]+' · COP',
  table(['Componente','2024','2025','2026','Acumulado'],[7,8,9,10,11,12].map(k=>[k===12?'Total':classes3[k],...[2,1,0,3].map(y=>pretty3(k,measure3(k,sel3.s,y).value))]),1,5)+
@@ -745,7 +748,7 @@ function comercial(){
  item('03','Resolver inconsistencias antes de ofertar','16 códigos remiten a cuatro servicios ausentes en este corte de la sede. Otras siete radiografías están clasificadas bajo el código 745. La atención del parto figura en baja. No aparece grupo quirúrgico ni alta complejidad.'),link('piloto','Ver piloto'))+
  box('De la propuesta a la preselección','Solo evento en CAIMI · Códigos que superan cada filtro',ctBars([['Evento',105],['Precio > costo',90],['Cruce sin alerta 745',85],['Mediana',48]],n=>fmt(n))+fine('Se exige costo positivo y precio sugerido superior al costo de referencia. El filtro de servicio cruza el REPS y excluye radiografías bajo 745. Son códigos candidatos, sin estimar margen realizado, demanda capturable ni tarifa pactada.'))+
  box('Propuesta en las 14 sedes','2.166 filas · 2.154 pares únicos de sede y CUPS',table(['Sede','Filas','CUPS únicos','Solo evento','Mixta'],ct.sedes,1,ct.sedes.findIndex(r=>r[0]==='CAIMI'))+fine('Se agruparon 12 repeticiones por nombre de sede y CUPS. Validar la numeración de Las Granjas y 11 diferencias de cobertura frente al panorama.'),exportBtn())+
- box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.7#cobertura">Abrir BI de costos</a>')
+ box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=1.8#cobertura">Abrir BI de costos</a>')
 }
 document.addEventListener('input',e=>{
  if(e.target.id!=='ctq')return;
@@ -758,13 +761,13 @@ document.addEventListener('change',e=>{
  const id=e.target.id;ui[id]=+e.target.value;render();$('#'+id)?.focus({preventScroll:true})
 });
 
-const pages={junta:()=>window.JuntaESE.render(),resultados:()=>top('Ventas y resultados','E.S.E. Carmen Emilia Ospina · Toda la red')+window.ResultadosESE.render(),comercial,tesoreria,facturacion:zdocuments,muestra:zsample,conciliar:zreconcile,bi:()=>window.biFinanciero(),costos:executiveCosts,ficha:()=>window.fichaRips(),energia:solar,piloto:piloto,nota:notaEps,metodo:metodo,resumen:zover,red:zred,rips:zdemand,oferta,finanzas:zfinance,portafolio:portfolio,ruta,contrato,fuentes,entregables};
+const pages={institucional:()=>'<div id="oferta-ese"></div>',junta:()=>window.JuntaESE.render(),resultados:()=>top('Ventas y resultados','E.S.E. Carmen Emilia Ospina · Toda la red')+window.ResultadosESE.render(),comercial,tesoreria,facturacion:zdocuments,muestra:zsample,conciliar:zreconcile,bi:()=>window.biFinanciero(),costos:executiveCosts,ficha:()=>window.fichaRips(),energia:solar,piloto:piloto,nota:notaEps,metodo:metodo,resumen:zover,red:zred,rips:zdemand,oferta,finanzas:zfinance,portafolio:portfolio,ruta,contrato,fuentes,entregables};
 const contextual={muestra:'facturacion',conciliar:'facturacion',metodo:'fuentes',nota:'piloto'};
 const renderNav=()=>$('#nav').innerHTML=nav.filter(([,id])=>!contextual[id]||contextual[id]===(contextual[ui.page]||ui.page)).map(([g,id,ic,title])=>(g?`<div class="navlabel">${g}</div>`:'')+`<a class="navitem${contextual[id]?' child5':''}" href="#${id}" ${id===ui.page?'aria-current="page"':''}>${icon(ic)}${title}</a>`).join('');
 function render(){
  tabno=0;
- $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>21 dic 2026   /   Tablero gerencial V11.0</span></footer>`;
- if(ui.page==='junta')window.JuntaESE.bind($('#view'),i=>{vv.program=i});if(ui.page==='resultados')window.ResultadosESE.bind($('#view'));if(ui.page==='ficha')window.activarFichaRips?.();if($('#chart'))draw()
+ $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>22 dic 2026   /   Tablero gerencial V12.0</span></footer>`;
+ if(ui.page==='institucional')window.OfertaESE.mount($('#oferta-ese'));if(ui.page==='junta')window.JuntaESE.bind($('#view'),i=>{vv.program=i});if(ui.page==='resultados')window.ResultadosESE.bind($('#view'));if(ui.page==='ficha')window.activarFichaRips?.();if($('#chart'))draw()
 }
 function toggle(flag){document.body.classList.toggle('open',flag);$('#menu').setAttribute('aria-expanded',String(flag));$('#veil').hidden=!flag;$('#menu').setAttribute('aria-label',flag?'Cerrar menú':'Abrir menú')}
 function route(){
