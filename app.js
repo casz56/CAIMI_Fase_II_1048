@@ -36,7 +36,7 @@ const fine=t=>`<p class="fine">${t}</p>`,tag=(t,color='')=>`<span class="tag ${c
 const mini=arr=>`<div class="minis">${arr.map(([t,v])=>`<div class="mini"><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 const item=(id,title,copy,extra='')=>`<div class="item"><span class="counter">${id}</span><div><h3>${title}</h3><p>${copy}</p></div>${extra}</div>`;
 const tabs=(k,a)=>`<div class="tabs">${a.map((n,i)=>`<button data-state="${k}" data-index="${i}" aria-pressed="${ui[k]===i}" class="${ui[k]===i?'active':''}">${n}</button>`).join('')}</div>`;
-const asset4=f=>/^https?:$/.test(location.protocol)?f+(f==='entregables.zip'?'?v=15':'?v=15'):f;
+const asset4=f=>/^https?:$/.test(location.protocol)?f+(f==='entregables.zip'?'?v=16':'?v=16'):f;
 const download=(file,title='Descargar',cls='secondary')=>`<a class="${cls}" href="${asset4(file)}" download${file.endsWith('.pdf')&&location.protocol==='file:'?' target="_blank" rel="noopener"':''}>${icon(file.endsWith('.pdf')&&location.protocol==='file:'?'external-link':'download')}${title}</a>`;
 let tabno=0;
 function table(head,rows,numeric=1,accent=-1,title='Tabla de datos'){
@@ -98,8 +98,8 @@ function portfolio(){
  box('Condiciones para avanzar','Prefactibilidad documental',item('01','Oferta y pagadores','Verificar REPS vigente, modalidad, tarifa o capitación y acceso real. El portafolio 2025 del Hospital Universitario de Neiva y el directorio de Colmédica muestran oferta local. Sus cupos y pagadores requieren validación.')+item('02','Recursos e interdependencias','Acreditar talento disponible, espacio, equipos, insumos, referencia, laboratorio, inversión y tiempo de puesta en marcha. El reporte de capacidad es un punto de partida.')+item('03','Decisión de la ESE','Priorizar solo con demanda incremental, capacidad demostrada y sostenibilidad económica documentada. Si cambia la sede de registro, recalcular la serie antes de valorar la alternativa.')+fine('La actividad 6 no incluye negociación con EPS, estudio primario ni certificación formal de habilitación. Consulte la evaluación documental y sus límites en el informe.'),link('entregables','Ver informe'))
 }
 const docs=[
- ['Paquetes y precios por episodio','paquetes.pdf','8 páginas','Alcance, costo estimado u objetivo, precio sugerido, riesgos y condiciones para las cinco propuestas.'],
- ['Modelo económico de paquetes','paquetes.xlsx','5 hojas','Compara el descuento en la venta y el aumento del costo por episodio. Incluye fórmulas y controles.'],
+ ['Paquetes y precios por episodio','paquetes.pdf','10 páginas','Composición, costos, precios y límites por caso. Incluye estudio de mercado de Neiva y Huila.'],
+ ['Modelo económico de paquetes','paquetes.xlsx','7 hojas','Compra quirúrgica por componente, sensibilidad al descuento, precios privados de referencia y controles.'],
  ['Remisiones y talento humano','referencia.pdf','Actualización · 29 dic','Resultados del oficio, análisis de las derivaciones, personal, cupos y condiciones del piloto.'],
  ['Conciliación y agenda','referencia.xlsx','12 hojas','Detalle agregado de las fuentes por sede, tiempo, especialidad y capacidad por validar.'],
  ['Portafolio institucional 2026','oferta-2026.pdf','8 páginas','Qué cambia en la propuesta, cómo se presta la atención en la red y qué debe confirmar cada área.'],
@@ -107,7 +107,7 @@ const docs=[
  ['Portafolio y ficha técnica','portafolio.pdf','14 páginas','Prioridades para 2027, habilitación, costos de las rutas y condiciones de negociación con las EPS.'],
  ['Perfil de las 14 sedes','perfil-red.pdf','13 páginas','Curso de vida, sexo registrado, diagnósticos, recurrencia y trazadores de mayor complejidad.'],
  ['Modelo actuarial','ficha-actuarial.xlsx','7 hojas','Frecuencias, controles, cupos, costos y sensibilidad de una cohorte de primeras consultas.'],
- ['Informe consolidado','informe.pdf','73 páginas','Red de atención, oportunidades, Tesorería y costos. Cruce de los 48 códigos, P&G y propuesta por servicio en las páginas originales 50 a 54.'],
+ ['Informe consolidado','informe.pdf','75 páginas','Red de atención, oportunidades, Tesorería y costos. Cruce de los 48 códigos, P&G y propuesta por servicio en las páginas originales 50 a 54.'],
  ['Presentación técnica anterior','presentacion.pdf','46 diapositivas','Antecedente técnico fechado. Para la sesión del 29 de diciembre, abrir Gerencia y Junta Directiva.','presentacion.pptx'],
  ['Matriz de trazabilidad','trazabilidad.xlsx','7 hojas','Objeto, actividades, soportes y solicitudes pendientes por área.'],
  ['Hoja de ruta','ruta.pdf','13 páginas','Verificaciones hasta el cierre y ventanas de implementación condicionadas a aprobación.'],
@@ -169,7 +169,7 @@ function ruta(){
  note('Límite del cronograma.','Estas fechas no sustituyen los acuerdos de supervisión. El horizonte de implementación no supone una prórroga del contrato.')
 }
 function entregables(){
- return top('Entregables de la consultoría','Versión 15.0 · Presentación del 29 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
+ return top('Entregables de la consultoría','Versión 16.0 · Presentación del 29 dic 2026',download('entregables.zip','Descargar paquete','primary'))+
  `<div class="three">${docs.map(([name,file,info,description,alt],i)=>{
  const pdf=file.endsWith('pdf');
  return `<section class="box doc"><div class="line" style="margin:0"><span class="symbol ${!pdf?'s1':''}">${icon(alt?'presentation':pdf?'file-text':'file-spreadsheet')}</span>${tag((alt?'PDF y PPTX':pdf?'PDF':'XLSX')+' · '+info,!pdf?'teal':'')}</div><h3>${name}</h3><p>${description}</p><div class="actions">${pdf?`<button class="secondary" data-preview="${i}">${icon('eye')}Ver</button>`:''}${download(file,pdf?'PDF':'Excel')}${alt?download(alt,'PPTX'):''}</div></section>`
@@ -644,10 +644,10 @@ function mix5(){
  return box('Composición del costo',options3[sel3.s]+' · '+rangeLabel4(),'<div class="mix5">'+bars+'</div>'+fine('Seleccione un componente para ver su evolución. M indica millones de pesos.'))
 }
 function executiveCosts(){
- const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=2.2#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
+ const linkApp=`<a class="primary costs5" href="https://casz56.github.io/CAIMI_Costos/?v=2.3#bi" target="_blank" rel="noopener noreferrer" aria-label="Abrir BI de costos en otra pestaña">${icon('chart-column')}Abrir BI de costos ${icon('arrow-up-right')}</a>`;
  return heads3('Costos hospitalarios','Registro por sede y componente · Antes del reparto secundario')+
  zstats([12,7,8,9])+window.ResultadosESE.resumen()+
- `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=2.2#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
+ `<div class="costline5"><span>${icon('coins')} <strong>${options3[sel3.s]}</strong> · ${rangeLabel4()} · COP</span><div class="actions"><a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=2.3#costeo">Costear un servicio ↗</a>${linkApp}</div></div>`+
  `<div class="split">${ztrend()}${mix5()}</div>`+
  box('Comparativo de costos',options3[sel3.s]+' · '+win3[sel3.w]+' · COP',
  table(['Componente','2024','2025','2026','Acumulado'],[7,8,9,10,11,12].map(k=>[k===12?'Total':classes3[k],...[2,1,0,3].map(y=>pretty3(k,measure3(k,sel3.s,y).value))]),1,5)+
@@ -752,7 +752,7 @@ function comercial(){
  item('03','Resolver inconsistencias antes de ofertar','16 códigos remiten a cuatro servicios ausentes en este corte de la sede. Otras siete radiografías están clasificadas bajo el código 745. La atención del parto figura en baja. No aparece grupo quirúrgico ni alta complejidad.'),link('piloto','Ver piloto'))+
  box('De la propuesta a la preselección','Solo evento en CAIMI · Códigos que superan cada filtro',ctBars([['Evento',105],['Precio > costo',90],['Cruce sin alerta 745',85],['Mediana',48]],n=>fmt(n))+fine('Se exige costo positivo y precio sugerido superior al costo de referencia. El filtro de servicio cruza el REPS y excluye radiografías bajo 745. Son códigos candidatos, sin estimar margen realizado, demanda capturable ni tarifa pactada.'))+
  box('Propuesta en las 14 sedes','2.166 filas · 2.154 pares únicos de sede y CUPS',table(['Sede','Filas','CUPS únicos','Solo evento','Mixta'],ct.sedes,1,ct.sedes.findIndex(r=>r[0]==='CAIMI'))+fine('Se agruparon 12 repeticiones por nombre de sede y CUPS. Validar la numeración de Las Granjas y 11 diferencias de cobertura frente al panorama.'),exportBtn())+
- box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=2.2#cobertura">Abrir BI de costos</a>')
+ box('Cobertura de costos','Consulta complementaria del portafolio 2027','<p>Revise por sede y servicio cuántos códigos tienen referencia de costo, cuáles requieren ajuste y cómo se conformó la preselección.</p>','<a class="secondary" target="_blank" rel="noopener noreferrer" href="https://casz56.github.io/CAIMI_Costos/?v=2.3#cobertura">Abrir BI de costos</a>')
 }
 document.addEventListener('input',e=>{
  if(e.target.id!=='ctq')return;
@@ -770,9 +770,9 @@ const contextual={muestra:'facturacion',conciliar:'facturacion',metodo:'fuentes'
 const renderNav=()=>$('#nav').innerHTML=nav.filter(([,id])=>!contextual[id]||contextual[id]===(contextual[ui.page]||ui.page)).map(([g,id,ic,title])=>(g?`<div class="navlabel">${g}</div>`:'')+`<a class="navitem${contextual[id]?' child5':''}" href="#${id}" ${id===ui.page?'aria-current="page"':''}>${icon(ic)}${title}</a>`).join('');
 function render(){
  tabno=0;
- $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>29 dic 2026   /   Tablero gerencial V15.0</span></footer>`;
+ $('#view').dataset.page=ui.page;$('#view').innerHTML=pages[ui.page]()+`<footer class="foot"><span>CAIMI · Contrato 1048 de 2026</span><span>29 dic 2026   /   Tablero gerencial V16.0</span></footer>`;
  if(ui.page==='referencia')window.ReferenciaCEO.mount($('#rf-mod'));if(['junta','metodo','oferta','fuentes','piloto','contrato','ruta'].includes(ui.page))$('#view').insertAdjacentHTML('afterbegin','<a class="rf-banner" href="#referencia"><div><strong>Remisiones y talento humano</strong><span>CAIMI · 1.553 ubicaciones efectivas en 2.076 trámites (jun 2025–nov 2026). Matriz 2026 con 47 asignaciones.</span></div><b>Ver evidencia →</b></a>');
- if(ui.page==='paquetes')window.PaquetesCEO.mount($('#pk-mod'));if(['junta','piloto','nota','comercial','institucional','ruta','contrato','referencia','entregables','oferta','metodo'].includes(ui.page))$('#view').insertAdjacentHTML('afterbegin','<a class="pk-link" href="#paquetes"><b>Paquetes 2027 · Costos y precios</b><span>Parto, cirugías en red, madre y bebé y psicoterapia</span><b>Comparar 5 opciones →</b></a>');
+ if(ui.page==='paquetes')window.PaquetesCEO.mount($('#pk-mod'));if(['junta','piloto','nota','comercial','institucional','ruta','contrato','referencia','entregables','oferta','metodo'].includes(ui.page))$('#view').insertAdjacentHTML('afterbegin','<a class="pk-link" href="#paquetes"><b>Paquetes 2027 · Costos y precios</b><span>Qué incluye cada precio y cómo se compara en Neiva y Huila</span><b>Comparar 5 opciones →</b></a>');
  if(ui.page==='institucional')window.OfertaESE.mount($('#oferta-ese'));if(ui.page==='junta')window.JuntaESE.bind($('#view'),i=>{vv.program=i});if(ui.page==='resultados')window.ResultadosESE.bind($('#view'));if(ui.page==='ficha')window.activarFichaRips?.();if($('#chart'))draw()
 }
 function toggle(flag){document.body.classList.toggle('open',flag);$('#menu').setAttribute('aria-expanded',String(flag));$('#veil').hidden=!flag;$('#menu').setAttribute('aria-label',flag?'Cerrar menú':'Abrir menú')}
